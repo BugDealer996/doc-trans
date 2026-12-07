@@ -4,73 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>丢文件进来 · 闪传</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
   <link rel="stylesheet" href="/styles.css" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
   <div class="page">
-    <header class="nav">
+    <header class="topbar">
       <div class="brand">
-        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="3" y="3" width="42" height="42" rx="13" fill="#4f46e5"/>
-          <path d="M14 20v-4a2 2 0 0 1 2-2h4M28 14h4a2 2 0 0 1 2 2v4M34 28v4a2 2 0 0 1-2 2h-4M20 34h-4a2 2 0 0 1-2-2v-4"
-                stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-          <path d="M14 24h20" stroke="#c7d2fe" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="24" cy="24" r="2.7" fill="#fff"/>
-        </svg>
+        <img class="logo" src="/favicon.svg" alt="" />
         <span data-i18n="brand">闪传</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
 
     <main id="uploadMain">
-      <section class="hero upload-hero">
-        <p class="eyebrow" data-i18n="send_kicker">SEND A FILE</p>
-        <h1><span data-i18n="upload_title_a">把文件</span><br /><span class="accent" data-i18n="upload_title_b">丢进来。</span></h1>
-        <p class="lede" id="sendLede" data-i18n="send_lede">传到房间 ···· ····</p>
-      </section>
+      <section class="panel upload-panel" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
+        <span class="label" data-i18n="send_kicker">SEND A FILE</span>
+        <h1 data-i18n="upload_title">把文件丢进来</h1>
+        <p class="caption" id="sendLede" data-i18n="send_lede">传到房间 ···· ····</p>
 
-      <section class="mock drop-mock" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
-        <div class="mock-bar">
-          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="mock-title"><span data-i18n="mock_title">ROOM</span> / DROP</span>
-        </div>
-        <div class="mock-body drop-body">
-          <div class="uploader" id="uploadCore">
-            <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="ring-track" cx="50" cy="50" r="44" />
-              <circle class="ring-value" id="ringProgress" cx="50" cy="50" r="44" />
-            </svg>
-            <div class="uploader-face">
-              <svg class="plus-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15v18M15 24h18"/></svg>
-              <svg class="check-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 25l7 7 12-15"/></svg>
-            </div>
+        <div class="uploader" id="uploadCore">
+          <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-track" cx="50" cy="50" r="44" />
+            <circle class="ring-value" id="ringProgress" cx="50" cy="50" r="44" />
+          </svg>
+          <div class="uploader-face">
+            <svg class="plus-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 16v16M16 24h16"/></svg>
+            <svg class="check-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 25l6 6 11-13"/></svg>
           </div>
-          <p class="drop-hint" data-i18n="drop_title">点击选择文件</p>
         </div>
-        <div class="mock-foot">
-          <span data-i18n="drop_hint">也可以拖到这里</span>
-          <button class="mini-link" id="cameraBtn" type="button" data-i18n="camera">拍照上传</button>
-        </div>
+
+        <p class="caption" data-i18n="drop_title">点击选择文件</p>
+        <button class="text-btn accent" id="cameraBtn" type="button" data-i18n="camera">拍照上传</button>
         <input type="file" id="fileInput" multiple hidden />
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
 
-      <p class="ledger" data-i18n="ledger">任意格式 · 最大 1 GB · 关页即消失</p>
+      <p class="caption center ledger" data-i18n="ledger">任意格式 · 最大 1 GB · 关页即消失</p>
       <ul class="queue" id="queue"></ul>
     </main>
 
     <section class="expired" id="expired" hidden>
-      <p class="eyebrow">GONE</p>
+      <span class="label">GONE</span>
       <h1 data-i18n="expired_title">房间已经消失了</h1>
-      <p class="lede" data-i18n="expired_text">对方可能关上了网页。请重新打开并扫新的二维码。</p>
+      <p class="caption" data-i18n="expired_text">对方可能关上了网页。请重新打开并扫新的二维码。</p>
     </section>
 
     <footer class="footer">
       <span data-i18n="footer_left">闪传 · 临时文件中转</span>
       <span data-i18n="footer_right">免费 · 无需登录 · 不留存</span>
-      <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="currentColor"/></svg>
     </footer>
   </div>
 

@@ -132,7 +132,6 @@
       $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
       const code = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
       $('roomCode').textContent = code;
-      $('mockRoom').textContent = roomId.slice(0, 4).toUpperCase();
       $('liveText').textContent = window.WBText('live_online');
       $('livePill').classList.remove('dead');
       $('qrCard').style.opacity = '1';
@@ -182,6 +181,43 @@
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   }
+
+  const overlay = $('dropOverlay');
+  let dragDepth = 0;
+  const hasFiles = (event) => Array.from((event.dataTransfer && event.dataTransfer.types) || []).includes('Files');
+
+  window.addEventListener('dragenter', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth += 1;
+    overlay.classList.add('show');
+  });
+  window.addEventListener('dragover', (event) => {
+    if (hasFiles(event)) event.preventDefault();
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) overlay.classList.remove('show');
+  });
+  window.addEventListener('drop', async (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    overlay.classList.remove('show');
+    if (!roomId || dead || !event.dataTransfer.files.length) return;
+    const form = new FormData();
+    Array.from(event.dataTransfer.files).forEach((file) => form.append('files', file));
+    try {
+      const res = await fetch(api(`/api/rooms/${roomId}/upload`), { method: 'POST', body: form });
+      if (res.ok) {
+        window.WBConfetti();
+        window.WBToast(window.WBText('toast_delivered'));
+        poll();
+      }
+    } catch (_) {
+      // 网络异常时保持房间状态，用户可重新拖入
+    }
+  });
 
   $('downloadAll').addEventListener('click', () => {
     currentFiles.forEach((file, index) => {
