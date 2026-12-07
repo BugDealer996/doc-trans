@@ -170,13 +170,21 @@
     // 绘制将被折射的背景：纯白 + 蓝粉光晕 + 文案
     function drawScene(p) {
       const w = scene.width, h = scene.height, s = DPR;
+      const plain = !!(opts && opts.plain);   // 上传阶段静态球：不绘制开场文案
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
       // 蓝粉散射光晕：收拢期增强，极淡雾状（参考是轻微渗透而非大色块）
-      const glow = Math.max(0, Math.min(1, (p - 0.45) * 2.0));
-      if (glow > 0) {
+      const glow = plain ? 0 : Math.max(0, Math.min(1, (p - 0.45) * 2.0));
+      if (plain) {
+        // 只给一层极淡的中性渐变，让球面折射有可采样的层次，不加彩色装饰
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(1, 'rgba(235,243,255,0.18)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (glow > 0) {
         const blobs = [
           [0.14, 0.42, 0.44, 'rgba(120,205,255,0.07)'],
           [0.87, 0.56, 0.42, 'rgba(255,168,205,0.065)'],
@@ -193,6 +201,7 @@
         });
       }
 
+      if (!plain) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const font = (opts && opts.fontFamily) || '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif';
@@ -229,6 +238,7 @@
           ctx.fillText((opts && opts.meetSub) || '第一个个人文件平台。', w / 2, h * 0.57 + 26 * s);
         }
         ctx.globalAlpha = 1;
+      }
       }
     }
 
