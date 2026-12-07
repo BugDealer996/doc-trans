@@ -202,6 +202,7 @@ body.upload-page {
   position: fixed; inset: 0; z-index: 50;
   background: #fff;
   overflow: hidden;
+  touch-action: none;
   --ease: cubic-bezier(.22,.9,.24,1);
   transition: opacity .8s var(--ease), visibility .8s var(--ease);
 }
