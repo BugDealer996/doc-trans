@@ -40,6 +40,35 @@
     const count = pending.length;
     $('sendBar').hidden = count === 0;
     $('sendCount').textContent = count ? window.WBText('send_count', { n: count }) : '';
+    $('folderCount').textContent = count;
+    $('folder').hidden = count === 0 && $('queue').children.length === 0;
+  }
+
+  // 文件被投入文件夹的动画
+  function flyIntoFolder(file, done) {
+    const folder = $('folder');
+    const from = $('uploadCore').getBoundingClientRect();
+    const chip = document.createElement('div');
+    chip.className = 'fly-chip';
+    chip.textContent = file.name;
+    chip.style.left = from.left + from.width / 2 - 60 + 'px';
+    chip.style.top = from.top + from.height / 2 + 'px';
+    $('flyLayer').appendChild(chip);
+    const target = folder.hidden ? $('dropZone').getBoundingClientRect() : folder.getBoundingClientRect();
+    const fx = target.left + target.width / 2 - (from.left + from.width / 2);
+    const fy = target.top + target.height / 2 - (from.top + from.height / 2);
+    chip.style.setProperty('--fx', fx + 'px');
+    chip.style.setProperty('--fy', fy + 'px');
+    requestAnimationFrame(() => chip.classList.add('fly'));
+    setTimeout(() => {
+      chip.remove();
+      folder.classList.remove('bump');
+      $('folderCount').classList.remove('pop');
+      void folder.offsetWidth;
+      folder.classList.add('bump');
+      $('folderCount').classList.add('pop');
+      done();
+    }, 660);
   }
 
   function settle(ok) {
@@ -165,12 +194,13 @@
   }
 
   function enqueue(files) {
-    Array.from(files || []).forEach((file) => {
-      const item = makeItem(file);
-      pending.push({ file, item });
+    Array.from(files || []).forEach((file, index) => {
+      flyIntoFolder(file, () => {
+        const item = makeItem(file);
+        pending.push({ file, item });
+        updateSendBar();
+      });
     });
-    updateSendBar();
-    if (pending.length) $('sendBtn').focus();
   }
 
   // 触摸拖拽：卡片跟随手指，靠近投放区时吸附高亮
@@ -239,4 +269,11 @@
     $('cameraInput').value = '';
   });
   $('sendBtn').addEventListener('click', sendPending);
+
+  $('folderHead').addEventListener('click', () => {
+    const folder = $('folder');
+    const open = folder.classList.toggle('open');
+    $('folderBody').hidden = !open;
+    $('folderHead').setAttribute('aria-expanded', String(open));
+  });
 })();

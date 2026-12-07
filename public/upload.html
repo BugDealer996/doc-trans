@@ -6,7 +6,7 @@
   <title>Feed · 上传文件</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261207h" />
+  <link rel="stylesheet" href="/styles.css?v=20261207i" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
@@ -42,12 +42,26 @@
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
 
-      <div class="send-bar" id="sendBar" hidden>
-        <button class="send-btn" id="sendBtn" type="button">
-          <span data-i18n="send">发送</span><span id="sendCount"></span>
+      <!-- 收件夹：文件投入后数字 +1，点开才展开 -->
+      <section class="folder" id="folder" hidden>
+        <button class="folder-head" id="folderHead" type="button" aria-expanded="false">
+          <svg class="folder-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M6 13a3 3 0 0 1 3-3h10l4 5h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="currentColor" opacity=".14"/>
+            <path d="M6 13a3 3 0 0 1 3-3h10l4 5h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="folder-label" data-i18n="folder_label">收件夹</span>
+          <span class="folder-count" id="folderCount">0</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-      </div>
-      <ul class="queue" id="queue"></ul>
+        <div class="folder-body" id="folderBody" hidden>
+          <div class="send-bar" id="sendBar" hidden>
+            <button class="send-btn" id="sendBtn" type="button">
+              <span data-i18n="send">发送</span><span id="sendCount"></span>
+            </button>
+          </div>
+          <ul class="queue" id="queue"></ul>
+        </div>
+      </section>
     </main>
 
     <section class="expired" id="expired" hidden>
@@ -58,6 +72,7 @@
 
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
   <script src="/i18n.js"></script>
   <script src="/ui.js"></script>
   <script src="/upload.js"></script>
