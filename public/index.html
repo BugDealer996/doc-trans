@@ -6,47 +6,59 @@
   <title>Feed · 扫码即传</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=20261207g" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="tool-page" data-title="title_desktop">
-  <div class="site">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="site topbar-inner">
       <div class="brand">
         <span class="brand-mark"><img class="logo" src="/favicon.svg" alt="" /></span>
         <span data-i18n="brand">Feed</span>
       </div>
       <button class="nav-btn" id="navCopyBtn" type="button"><span data-i18n="nav_cta">复制链接</span></button>
-    </header>
+    </div>
+  </header>
 
+  <div class="site">
     <main>
       <div class="window" id="streamPanel">
         <div class="win-titlebar">
-          <span class="win-title" data-i18n="win_title">Feed 工作台</span>
-          <span class="win-badge" data-i18n="win_badge">LIVE</span>
+          <div class="win-title-wrap">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="win-title" data-i18n="win_title">Feed · 工作台</span>
+          </div>
+          <span class="win-badge" data-i18n="win_badge">房间已就绪</span>
         </div>
-        <div class="win-body">
-          <section class="pane pane-qr">
-            <span class="field-label" data-i18n="qr_hint">仅此设备有效 · 关闭页面即销毁</span>
-            <div class="qr-stage"><img id="qrImg" alt="QR code" /></div>
-            <p class="live" id="liveText" data-i18n="live_creating">生成房间中</p>
-          </section>
-          <section class="pane pane-files">
-            <div class="out-head">
-              <span data-i18n="win_label">收到的文件</span>
-              <span class="count" id="fileCount">0</span>
-            </div>
-            <div class="win-empty" id="emptyState">
-              <p data-i18n="empty_title">还没有文件</p>
-              <small data-i18n="win_hint">手机扫码后，文件会出现在这里</small>
-            </div>
-            <ul class="file-list" id="fileList"></ul>
-          </section>
+
+        <div class="win-scan">
+          <div class="qr-stage"><img id="qrImg" alt="QR code" /></div>
+          <div class="scan-copy">
+            <h1 data-i18n="scan_headline">用手机扫这个码</h1>
+            <p data-i18n="scan_sub">扫码后选择文件，可附一句留言</p>
+            <span class="live" id="liveText" data-i18n="live_creating">生成房间中</span>
+          </div>
         </div>
+
+        <div class="win-files">
+          <div class="out-head">
+            <span data-i18n="win_label">收到的文件</span>
+            <span class="count" id="fileCount">0</span>
+          </div>
+          <div class="win-empty" id="emptyState">
+            <p data-i18n="empty_title">还没有文件</p>
+            <small data-i18n="win_hint">手机扫码后，文件会出现在这里</small>
+          </div>
+          <ul class="file-list" id="fileList"></ul>
+        </div>
+
         <div class="win-foot">
-          <button class="text-btn" id="copyBtn" type="button" data-i18n="copy">复制链接</button>
-          <button class="text-btn" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
-          <button class="text-btn danger" id="destroyBtn" type="button" data-i18n="destroy">销毁房间</button>
+          <span class="sync-note"><i></i><span data-i18n="sync_note">实时同步 · 关闭页面即销毁</span></span>
+          <span class="foot-actions">
+            <button class="text-btn" id="copyBtn" type="button" data-i18n="copy">复制链接</button>
+            <button class="text-btn" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
+            <button class="text-btn danger" id="destroyBtn" type="button" data-i18n="destroy">销毁房间</button>
+          </span>
         </div>
       </div>
     </main>
