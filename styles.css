@@ -12,14 +12,21 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--page);
+  background:
+    radial-gradient(760px 420px at 12% -8%, rgba(226, 236, 255, .72), transparent 62%),
+    radial-gradient(680px 400px at 88% 4%, rgba(235, 242, 255, .60), transparent 64%),
+    #f7f9ff;
   color: var(--ink);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 svg { display: block; }
-.shell { max-width: 1120px; margin: 0 auto; padding: 0 36px; }
+.lg-desktop-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%; display: block; pointer-events: none;
+}
+.shell { max-width: 1120px; margin: 0 auto; padding: 0 36px; position: relative; z-index: 1; }
 
 /* 顶栏：元素本身铺满视口宽度，玻璃背景直接作用于整条 */
 .topbar {
@@ -28,12 +35,17 @@ svg { display: block; }
   z-index: 50;
   width: 100%;
   height: 76px;
-  background: rgba(255, 255, 255, .58);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  background: transparent;
   border-bottom: 1px solid rgba(232, 236, 247, .9);
 }
+.topbar::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(255, 255, 255, .56);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
 .topbar-inner {
+  position: relative; z-index: 1;
   height: 100%;
   display: flex;
   align-items: center;
@@ -375,6 +387,49 @@ h1 {
 }
 .footer-spark { color: var(--blue); }
 .footer-spark svg { width: 14px; height: 14px; }
+
+/* ---------- 液态玻璃：WebGL 逐像素折射 + SVG feDisplacementMap 背板位移 ---------- */
+.mock-window,
+.feature-card,
+.demo-card,
+.step-card,
+.faq-item,
+.cta-band {
+  position: relative;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow:
+    0 22px 56px rgba(37, 99, 235, .10),
+    0 2px 8px rgba(17, 24, 39, .035),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  overflow: hidden;
+}
+.mock-window::before,
+.feature-card::before,
+.demo-card::before,
+.step-card::before,
+.faq-item::before,
+.cta-band::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  z-index: 0;
+}
+.mock-window > *,
+.feature-card > *,
+.demo-card > *,
+.step-card > *,
+.faq-item > *,
+.cta-band > * { position: relative; z-index: 1; }
+.mock-file,
+.stage-file {
+  background: rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, .82);
+}
+.stage-window { background: rgba(255, 255, 255, .52); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 48px; padding: 64px 0 88px; }
