@@ -22,6 +22,66 @@
     })
     .catch(showExpired);
 
+  // 玻璃气泡场：空闲时缓慢冒出，上划时成批涌出
+  const field = $('bubbleField');
+  const HUES = [210, 224, 265, 190, 24, 340, 155];
+  let bubbleTimers = [];
+  const SLOTS = [24, 37, 50, 63, 76];
+  function spawnBubble() {
+    if (!field || document.hidden) return;
+    const el = document.createElement('div');
+    el.className = 'glass-bubble';
+    const core = document.createElement('div');
+    core.className = 'bubble-core';
+    el.appendChild(core);
+    const size = 48 + Math.random() * 62;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)];
+    el.style.left = 'calc(' + slot + '% - ' + Math.round(size / 2) + 'px)';
+    const hue = HUES[Math.floor(Math.random() * HUES.length)];
+    el.style.setProperty('--hue', hue);
+    core.style.setProperty('--spin', Math.round(Math.random() * 360) + 'deg');
+    const drift = Math.round((50 - slot) * 1.4);
+    el.style.setProperty('--drift', drift + 'px');
+    // 磁吸点：滑到屏幕中部停住
+    const magnet = -Math.round(field.clientHeight * 0.42 + Math.random() * 26);
+    el.style.setProperty('--magnet', magnet + 'px');
+    const dur = 3.6 + Math.random() * 1.2;
+    el.style.setProperty('--dur', dur.toFixed(1) + 's');
+    field.appendChild(el);
+    const timer = setTimeout(() => { el.remove(); bubbleTimers = bubbleTimers.filter((t) => t !== timer); }, dur * 1000 + 120);
+    bubbleTimers.push(timer);
+  }
+  function bubbleLoop() {
+    spawnBubble();
+    const timer = setTimeout(bubbleLoop, 1100 + Math.random() * 900);
+    bubbleTimers.push(timer);
+  }
+  let swipeAt = 0;
+  let touchY = null;
+  const main = $('uploadMain');
+  main.addEventListener('touchstart', (event) => { touchY = event.touches[0] && event.touches[0].clientY; }, { passive: true });
+  main.addEventListener('touchmove', (event) => {
+    const y = event.touches[0] && event.touches[0].clientY;
+    if (touchY !== null && y < touchY - 22 && Date.now() - swipeAt > 220) {
+      swipeAt = Date.now();
+      spawnBubble(); spawnBubble(); spawnBubble();
+    }
+    touchY = y;
+  }, { passive: true });
+  main.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+  main.addEventListener('wheel', (event) => {
+    if (event.deltaY < -12 && Date.now() - swipeAt > 220) {
+      swipeAt = Date.now();
+      spawnBubble(); spawnBubble(); spawnBubble();
+    }
+  }, { passive: true });
+  for (let i = 0; i < 6; i += 1) {
+    setTimeout(() => spawnBubble(), i * 320);
+  }
+  bubbleLoop();
+
   const uploader = $('uploadCore');
   const ring = $('ringProgress');
   const progress = new Map();

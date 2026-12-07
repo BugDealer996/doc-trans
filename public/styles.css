@@ -195,10 +195,65 @@ body.upload-page {
 .upload-page .status { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #7b88a3; font-weight: 600; }
 .upload-page .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
 .upload-page .status.dead i { background: #aeb6c6; box-shadow: none; }
-.upload-page main { padding: 24px 18px 0; }
+.upload-page main { padding: 24px 18px 0; position: relative; flex: 1; }
+/* 玻璃气泡场：上划不断冒出带折射内容的气泡 */
+.glass-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+.bubble-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.glass-bubble {
+  position: absolute; bottom: 0; border-radius: 50%; overflow: hidden;
+  -webkit-backdrop-filter: blur(2px) saturate(150%);
+  backdrop-filter: blur(2px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.95),
+    inset 0 0 0 1px rgba(255,255,255,.5),
+    inset 6px 7px 18px rgba(255,255,255,.42),
+    inset -8px -9px 22px hsla(var(--hue,210),80%,55%,.28),
+    0 12px 26px rgba(37,99,235,.16);
+  animation: bubbleRise var(--dur,3s) cubic-bezier(.2,.85,.3,1) forwards;
+  will-change: transform, opacity;
+}
+/* 气泡内部的“文件内容”：彩色图案被球面折射扭曲 */
+.bubble-core {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    conic-gradient(from var(--spin,0deg) at 50% 50%,
+      hsla(var(--hue,210),95%,66%,.95), hsla(calc(var(--hue,210) + 55),90%,70%,.9),
+      hsla(calc(var(--hue,210) + 120),85%,65%,.92), hsla(calc(var(--hue,210) + 190),90%,72%,.95),
+      hsla(var(--hue,210),95%,66%,.95));
+  filter: url(#glass-refract);
+  transform: scale(1.15);
+  opacity: .9;
+}
+/* 镜面高光 */
+.glass-bubble::before {
+  content: ''; position: absolute; z-index: 2;
+  left: 14%; top: 9%; width: 52%; height: 26%; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.05));
+  transform: rotate(-20deg); filter: blur(.6px);
+}
+/* 菲涅尔边缘折射环 */
+.glass-bubble::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: 2;
+  background: conic-gradient(from 210deg at 50% 50%, rgba(255,255,255,.92), rgba(147,197,253,.1) 25%, rgba(255,255,255,.08) 48%, hsla(var(--hue,210),90%,70%,.42) 70%, rgba(167,139,250,.3) 84%, rgba(255,255,255,.92));
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 74%, #000 90%, #000 100%);
+  mask: radial-gradient(circle at 50% 50%, transparent 74%, #000 90%, #000 100%);
+}
+/* 滑道上升 → 中间位置磁吸停留，再缓慢淡出 */
+@keyframes bubbleRise {
+  0% { transform: translate3d(0,30px,0) scale(.6); opacity: 0; }
+  10% { opacity: 1; }
+  46% { transform: translate3d(var(--drift,0px),var(--magnet,0px),0) scale(1); opacity: 1; }
+  50% { transform: translate3d(var(--drift,0px),calc(var(--magnet,0px) - 9px),0) scale(1.03); }
+  56% { transform: translate3d(var(--drift,0px),var(--magnet,0px),0) scale(1); }
+  80% { transform: translate3d(var(--drift,0px),var(--magnet,0px),0) scale(1); opacity: 1; }
+  100% { transform: translate3d(var(--drift,0px),calc(var(--magnet,0px) - 26px),0) scale(.97); opacity: 0; }
+}
+.swipe-hint { margin: 14px 0 0; font-size: 12px; letter-spacing: .5px; color: #93a2c4; }
 
 /* 投放区：虚线玻璃卡 */
 .drop-zone {
+  position: relative; z-index: 2;
   padding: 44px 26px 34px; text-align: center; outline: none; cursor: pointer;
   background: transparent;
   border: 0;
@@ -218,51 +273,60 @@ body.upload-page {
 .drop-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .source-hint { margin: 12px auto 0; max-width: 300px; font-size: 11px; line-height: 1.6; color: #9aa6bd; text-align: center; }
 
-/* 圆形上传图标：多层折射的玻璃质感 */
-.uploader { position: relative; width: 112px; height: 112px; margin: 0 auto; }
+/* Glass Bubble：可折射的环境底 + 气泡本体 + 色散光带 + 缓慢浮动 */
+.uploader { position: relative; width: 136px; height: 136px; margin: 0 auto; isolation: isolate; animation: bubbleFloat 4.6s ease-in-out infinite; }
+/* 气泡背后的环境光，给 backdrop-filter 提供可折射内容 */
 .uploader::before {
-  content: ''; position: absolute; inset: -6px; border-radius: 50%;
-  border: 1px solid rgba(37,99,235,.36);
-  box-shadow: 0 0 0 5px rgba(37,99,235,.05);
-  pointer-events: none; animation: ripple 3s ease-out infinite;
+  content: ''; position: absolute; inset: -34px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(59,130,246,.20) 0%, rgba(59,130,246,0) 60%),
+    radial-gradient(circle at 72% 82%, rgba(34,211,238,.16) 0%, rgba(34,211,238,0) 62%);
+  filter: blur(4px);
 }
+@keyframes bubbleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .progress-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track, .ring-value { fill: none; stroke-width: 2.5; }
 .ring-track { stroke: rgba(120,138,200,.16); }
 .ring-value { stroke: var(--blue); stroke-linecap: round; stroke-dasharray: 276.46; stroke-dashoffset: 276.46; transition: stroke-dashoffset .2s ease; }
 .uploader-face {
-  position: absolute; inset: 11px; border-radius: 50%; overflow: hidden;
+  position: absolute; inset: 13px; border-radius: 50%; overflow: hidden;
   background:
-    radial-gradient(circle at 28% 20%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.55) 28%, rgba(255,255,255,0) 52%),
-    linear-gradient(145deg, rgba(255,255,255,.82) 0%, rgba(226,238,255,.62) 46%, rgba(200,220,255,.5) 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(255,255,255,.92);
+    radial-gradient(ellipse 60% 34% at 32% 10%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.42) 45%, rgba(255,255,255,0) 72%),
+    radial-gradient(ellipse 94% 66% at 50% 114%, transparent 38%, rgba(37,99,235,.5) 48%, rgba(56,189,248,.66) 57%, rgba(167,139,250,.28) 66%, transparent 75%),
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.24) 0%, rgba(226,238,255,.2) 62%, rgba(160,195,250,.4) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
+  backdrop-filter: blur(6px) saturate(180%) url(#glass-refract);
+  border: 1px solid rgba(255,255,255,.85);
   display: grid; place-items: center;
   box-shadow:
-    inset 0 1px 1px rgba(255,255,255,1),
-    inset 0 -2px 6px rgba(37,99,235,.12),
-    inset 0 0 22px rgba(255,255,255,.42),
-    0 14px 30px rgba(37,99,235,.18),
-    0 3px 8px rgba(37,99,235,.08);
+    inset 0 2px 3px rgba(255,255,255,1),
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 6px 8px 22px rgba(255,255,255,.4),
+    inset -8px -10px 26px rgba(37,99,235,.24),
+    inset 0 -3px 8px rgba(56,189,248,.35),
+    0 18px 38px rgba(37,99,235,.18),
+    0 5px 14px rgba(37,99,235,.1);
   transition: transform .25s cubic-bezier(.2,.9,.3,1.3), box-shadow .25s;
 }
+/* 菲涅尔折射环：边缘一圈厚度 */
 .uploader-face::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%);
-  mix-blend-mode: screen;
+  content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: 1; pointer-events: none;
+  background: conic-gradient(from 200deg at 50% 50%,
+    rgba(255,255,255,.9), rgba(147,197,253,.15) 22%, rgba(255,255,255,.1) 45%,
+    rgba(56,189,248,.35) 68%, rgba(167,139,250,.3) 82%, rgba(255,255,255,.95));
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 78%, #000 92%, #000 100%);
+  mask: radial-gradient(circle at 50% 50%, transparent 78%, #000 92%, #000 100%);
 }
+/* 主镜面高光 + 次级小高光 */
 .uploader-face::after {
-  content: ''; position: absolute; inset: 2px; border-radius: inherit; pointer-events: none;
-  border-top: 1px solid rgba(255,255,255,.85);
-  border-left: 1px solid rgba(255,255,255,.6);
-  border-bottom: 1px solid rgba(37,99,235,.14);
-  border-right: 1px solid rgba(37,99,235,.1);
-  box-shadow: inset -4px -6px 14px rgba(37,99,235,.08), inset 4px 6px 14px rgba(255,255,255,.5);
+  content: ''; position: absolute; z-index: 1; pointer-events: none;
+  left: 14%; top: 10%; width: 54%; height: 26%; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.04));
+  transform: rotate(-18deg); filter: blur(.6px);
+  box-shadow: 46px 30px 0 -14px rgba(255,255,255,.5);
 }
-.uploader-face > svg { position: relative; z-index: 2; }
-@keyframes ripple { 0% { transform: scale(.9); opacity: .55; } 70%,100% { transform: scale(1.28); opacity: 0; } }
-.drop-zone:hover .uploader-face { transform: translateY(-3px) scale(1.04); }
+.uploader-face > svg { position: relative; z-index: 2; width: 46px; height: 46px; filter: drop-shadow(0 2px 3px rgba(37,99,235,.3)); }
+.drop-zone:hover .uploader-face { transform: scale(1.03); }
 .drop-zone:active .uploader-face { transform: scale(.96); }
 .arrow-mark, .check-mark { width: 42px; height: 42px; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .arrow-mark { stroke: var(--blue); }
@@ -272,7 +336,6 @@ body.upload-page {
 .uploader.done .check-mark { display: block; }
 .uploader.done .check-mark path { animation: draw .4s ease forwards; }
 .uploader.done .ring-value { stroke-dashoffset: 0 !important; }
-.uploader.done::before { animation: none; opacity: 0; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 .mini-btn {
