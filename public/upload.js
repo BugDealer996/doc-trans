@@ -29,12 +29,19 @@
   const progress = new Map();
   let active = 0;
   let failures = 0;
+  const pending = [];
 
   function updateRing() {
     let sum = 0;
     progress.forEach((value) => { sum += value; });
     const avg = progress.size ? sum / progress.size : 0;
     ring.style.strokeDashoffset = (276.46 * (1 - avg / 100)).toFixed(2);
+  }
+
+  function updateSendBar() {
+    const count = pending.length;
+    $('sendBar').hidden = count === 0;
+    $('sendCount').textContent = count ? window.WBText('send_count', { n: count }) : '';
   }
 
   function settle(ok) {
@@ -58,40 +65,53 @@
 
   function makeItem(file) {
     const li = document.createElement('li');
+
     const top = document.createElement('div');
     top.className = 'q-top';
-
     const kind = window.WBKind(file.name);
     const icon = document.createElement('div');
     icon.className = 'q-icon' + (kind.cls ? ' ' + kind.cls : '');
     icon.textContent = kind.label;
-
     const name = document.createElement('div');
     name.className = 'q-name';
     name.textContent = file.name;
     name.title = file.name + ' · ' + window.WBFormatSize(file.size);
-
     const state = document.createElement('div');
     state.className = 'q-state';
-    state.textContent = '0%';
-
+    state.textContent = window.WBText('pending');
     top.append(icon, name, state);
+
+    const note = document.createElement('input');
+    note.className = 'q-note';
+    note.type = 'text';
+    note.maxLength = 200;
+    note.placeholder = window.WBText('note_placeholder');
+    note.setAttribute('aria-label', window.WBText('note_placeholder'));
+    note.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); sendPending(); }
+    });
 
     const track = document.createElement('div');
     track.className = 'track';
     const bar = document.createElement('i');
     track.appendChild(bar);
 
-    li.append(top, track);
+    li.append(top, note, track);
     $('queue').prepend(li);
-    return { li, state, bar };
+    return { li, state, bar, note };
   }
 
-  function send(file, item) {
+  function send(entry) {
+    const { file, item } = entry;
     active += 1;
     uploader.classList.remove('done');
+    item.li.className = 'sending';
+    item.note.disabled = true;
+    item.state.textContent = '0%';
+
     const form = new FormData();
     form.append('files', file, file.name);
+    form.append('message', item.note.value.trim());
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', api(`/api/rooms/${roomId}/upload`));
@@ -130,20 +150,28 @@
       item.state.textContent = message;
       settle(false);
       item.state.onclick = () => {
-        item.li.className = '';
-        item.bar.style.width = '0%';
-        item.state.textContent = '0%';
         item.state.onclick = null;
-        send(file, item);
+        item.li.className = 'sending';
+        item.note.disabled = true;
+        send(entry);
       };
     }
+  }
+
+  function sendPending() {
+    if (!pending.length) return;
+    const batch = pending.splice(0);
+    updateSendBar();
+    batch.forEach(send);
   }
 
   function enqueue(files) {
     Array.from(files || []).forEach((file) => {
       const item = makeItem(file);
-      send(file, item);
+      pending.push({ file, item });
     });
+    updateSendBar();
+    if (pending.length) $('sendBtn').focus();
   }
 
   const fileInput = $('fileInput');
@@ -179,4 +207,5 @@
     enqueue($('cameraInput').files);
     $('cameraInput').value = '';
   });
+  $('sendBtn').addEventListener('click', sendPending);
 })();

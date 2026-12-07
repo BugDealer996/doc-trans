@@ -51,6 +51,13 @@
       const time = new Date(file.uploadedAt).toLocaleTimeString(window.WBLang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
       meta.textContent = window.WBFormatSize(file.size) + ' · ' + time;
       info.append(name, meta);
+      if (file.message) {
+        const note = document.createElement('span');
+        note.className = 'file-note';
+        note.textContent = file.message;
+        note.title = file.message;
+        info.appendChild(note);
+      }
 
       const down = document.createElement('a');
       down.className = 'icon-btn';

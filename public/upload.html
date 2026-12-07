@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>丢文件进来 · 闪传</title>
+  <title>丢文件进来 · 投喂</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
   <link rel="stylesheet" href="/styles.css" />
@@ -14,7 +14,7 @@
     <header class="topbar">
       <div class="brand">
         <img class="logo" src="/favicon.svg" alt="" />
-        <span data-i18n="brand">闪传</span>
+        <span data-i18n="brand">投喂</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
@@ -43,6 +43,11 @@
       </section>
 
       <p class="caption center ledger" data-i18n="ledger">任意格式 · 最大 1 GB · 关页即消失</p>
+      <div class="send-bar" id="sendBar" hidden>
+        <button class="send-btn" id="sendBtn" type="button">
+          <span data-i18n="send">发送</span><span id="sendCount"></span>
+        </button>
+      </div>
       <ul class="queue" id="queue"></ul>
     </main>
 
@@ -53,7 +58,7 @@
     </section>
 
     <footer class="footer">
-      <span data-i18n="footer_left">闪传 · 临时文件中转</span>
+      <span data-i18n="footer_left">投喂 · 临时文件中转</span>
       <span data-i18n="footer_right">免费 · 无需登录 · 不留存</span>
     </footer>
   </div>

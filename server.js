@@ -34,6 +34,11 @@ function safeName(original) {
   return cleaned.slice(0, 180) || 'file';
 }
 
+function cleanMessage(value) {
+  const raw = typeof value === 'string' ? value : '';
+  return raw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 200);
+}
+
 function baseUrl(req) {
   return `${req.protocol}://${req.get('host')}`;
 }
@@ -148,12 +153,14 @@ app.post('/api/rooms/:id/upload', requireRoom, (req, res) => {
       const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
       return res.status(status).json({ error: code, message: err.message });
     }
+    const message = cleanMessage(req.body && req.body.message);
     const items = (req.files || []).map(file => ({
       id: path.basename(file.filename),
       name: safeName(file.originalname),
       size: file.size,
       mime: file.mimetype || 'application/octet-stream',
       uploadedAt: Date.now(),
+      message,
     }));
     req.room.files.push(...items);
     res.json({ files: items });
