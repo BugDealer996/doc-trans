@@ -172,7 +172,7 @@
     window.WBToast(window.WBText('toast_copied'));
   }
 
-  ['copyBtn', 'navCopyBtn', 'heroCopyBtn', 'bandCopyBtn'].forEach((id) => {
+  ['copyBtn', 'navCopyBtn', 'heroCopyBtn', 'ctaSecondary'].forEach((id) => {
     const el = $(id);
     if (el) el.addEventListener('click', copyLink);
   });
