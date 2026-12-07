@@ -1,19 +1,30 @@
 (function () {
   'use strict';
 
-  const VERSION = '20261208j';
+  const VERSION = '20261208p';
   const SHARECODE = 'B62JPKXKBW';
-  // 12 / 13 / 14 / 22 已按用户要求移除；27-31 为新提供的五张壁纸。
-  const TEXTURES = Array.from({ length: 31 }, (_, i) => (
-    '/media/lens/lens-' + String(i + 1).padStart(2, '0') +
+  // 12 / 13 / 14 / 22 已移除；27-45 是后来追加的 19 张素材（含本次 14 张）。
+  const INDICES = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    15, 16, 17, 18, 19, 20, 21,
+    23, 24, 25, 26,
+    27, 28, 29, 30, 31,
+    32, 33, 34, 35, 36, 37, 38, 39, 40,
+    41, 42, 43, 44, 45,
+  ];
+  const TEXTURES = INDICES.map((n) => (
+    '/media/lens/lens-' + String(n).padStart(2, '0') +
     '.webp?v=' + VERSION + '&sharecode=' + SHARECODE
   ));
 
-  // 参考动画里高饱和、细节丰富的球体更常出现；近乎纯白/纯黑的照片降低权重。
-  // 27-31 是用户新加的 5 张壁纸（鹦鹉/车站/雪猫/玫瑰/草猫），提高权重保证常出现
+  // 新素材权重更高，避免老图反复出现；近乎纯白/纯黑的旧图保持低权重。
   const WEIGHTS = [
-    2, 3, 3, 1, 3, 3, 3, 3, 3, 2, 3, 0, 0, 0, 2, 3,
-    3, 3, 3, 3, 2, 0, 3, 2, 3, 3, 9, 9, 9, 9, 9,
+    2, 3, 3, 1, 3, 3, 3, 3, 3, 2, 3,
+    2, 3, 3, 3, 3, 3, 2,
+    3, 2, 3, 3,
+    9, 9, 9, 9, 9,
+    8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 8,
   ];
   const WEIGHT_SUM = WEIGHTS.reduce((a, b) => a + b, 0);
 
@@ -177,9 +188,11 @@
       el.appendChild(core);
       field.appendChild(el);
 
+      const order = seq++;
       const b = {
         texture: texture,
         texIndex: texIndex,
+        order: order,
         echoes: echoes,
         sheen: sheen,
         el: el,
@@ -195,7 +208,7 @@
         ty: target.y,
         age: 0,
         life: 18 + Math.random() * 10,
-        seed: Math.random() * 1000 + seq++,
+        seed: Math.random() * 1000 + order,
         captured: false,
         opacity: 0,
       };
@@ -260,6 +273,33 @@
         const tiltX = Math.max(-7, Math.min(7, b.vx * 0.22));
         const tiltY = Math.max(-5, Math.min(5, -b.vy * 0.06));
         b.sheen.style.transform = 'translate3d(' + tiltX.toFixed(2) + 'px,' + tiltY.toFixed(2) + 'px,0)';
+      }
+    }
+
+    // WebGL 球间折射：只把排在后面（视觉上位于当前球背后）且足够靠近的球
+    // 传给着色器；采样时按球面光线路径把它们压进当前球内部。
+    function updateNeighbors() {
+      for (let i = 0; i < bubbles.length; i += 1) {
+        const b = bubbles[i];
+        const near = [];
+        for (let j = 0; j < bubbles.length; j += 1) {
+          if (i === j) continue;
+          const o = bubbles[j];
+          if (o.order >= b.order) continue; // 前面的球不参与当前球的折射
+          const dx = o.x - b.x;
+          const dy = o.y - b.y;
+          const d = Math.sqrt(dx * dx + dy * dy) || 0.001;
+          const reach = (b.size + o.size) * 0.62;
+          if (d > reach) continue;
+          const overlap = 1 - d / reach;
+          near.push({
+            x: o.x, y: o.y, size: o.size, texIndex: o.texIndex,
+            strength: Math.min(0.92, 0.18 + overlap * 1.15),
+            score: overlap,
+          });
+        }
+        near.sort((a, c) => c.score - a.score);
+        b.neighbors = near.slice(0, 4);
       }
     }
 
@@ -346,7 +386,7 @@
           const b = bubbles[j];
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          const minD = (a.size + b.size) * 0.34;
+          const minD = (a.size + b.size) * 0.25;
           const d2 = dx * dx + dy * dy;
           if (d2 >= minD * minD || d2 < 0.0001) continue;
           const d = Math.sqrt(d2);
@@ -384,7 +424,9 @@
         }
       }
 
-      if (now - opticalAt > 90) {
+      if (refractor) {
+        updateNeighbors();
+      } else if (now - opticalAt > 90) {
         opticalAt = now;
         updateOptical();
       }

@@ -24,8 +24,10 @@
 
   // 玻璃气泡场：真实照片球面折射纹理 + 浮力/阻尼/磁吸/碰撞物理引擎
   const field = $('bubbleField');
-  const bubbles = window.WBBubbles
-    ? window.WBBubbles.create(field, {
+  let bubbles = null;
+  try {
+    if (window.WBBubbles) {
+      bubbles = window.WBBubbles.create(field, {
         originEl: $('uploadCore'),
         refractCanvas: $('refractCanvas'),
         minSize: 18,
@@ -34,9 +36,15 @@
         top: 8,
         yShift: 96,
         clusterTop: true,
-      })
-    : null;
-  if (bubbles) bubbles.seed(5);
+      });
+    }
+  } catch (err) {
+    console.warn('bubble field disabled:', err);
+    bubbles = null;
+    const canvas = $('refractCanvas');
+    if (canvas) canvas.hidden = true;
+  }
+  if (bubbles) bubbles.seed(12);
 
   let swipeAt = 0;
   let touchY = null;

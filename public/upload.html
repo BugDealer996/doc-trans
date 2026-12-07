@@ -4,22 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Feed · 上传文件</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208j&sharecode=B62JPKXKBW" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208p&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261208j&sharecode=B62JPKXKBW" />
+  <link rel="stylesheet" href="/styles.css?v=20261208p&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img class="logo" src="/favicon.svg?v=20261208j&sharecode=B62JPKXKBW" alt="" />
+        <img class="logo" src="/favicon.svg?v=20261208p&sharecode=B62JPKXKBW" alt="" />
         <span data-i18n="brand">Feed</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
 
     <main id="uploadMain" class="stage-intro">
+      <!-- 开场：从屏幕底部升起的大玻璃穹顶 -->
+      <div class="intro-stage" aria-hidden="true">
+        <div class="intro-copy"><span data-i18n="intro_era">一个全新的<br/>文件时代。</span></div>
+        <div class="intro-dome">
+          <div class="intro-dome-sheen"></div>
+          <div class="intro-dome-rim"></div>
+        </div>
+      </div>
+
       <!-- 玻璃气泡场：上划不断冒出新的玻璃文件 -->
       <div class="bubble-field" id="bubbleField" aria-hidden="true">
         <canvas class="refract-canvas" id="refractCanvas"></canvas>
@@ -64,8 +73,7 @@
 
       <!-- 底部引导：向上滑动使用 -->
       <button class="swipe-cue" id="swipeCue" type="button">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-i18n="swipe_use">向上滑动使用</span>
+        <span data-i18n="swipe_use">上划进入</span>
       </button>
 
       <p class="source-hint" id="sourceHint" data-i18n="source_hint">微信 / 邮箱里的文件，先存到「文件」App，再点圆圈选「选取文件」</p>
@@ -80,11 +88,11 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
   <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/motion.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/ui.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/bubbles.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/refract.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/upload.js?v=20261208j&sharecode=B62JPKXKBW"></script>
+  <script src="/i18n.js?v=20261208p&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261208p&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261208p&sharecode=B62JPKXKBW"></script>
+  <script src="/bubbles.js?v=20261208p&sharecode=B62JPKXKBW"></script>
+  <script src="/refract.js?v=20261208p&sharecode=B62JPKXKBW"></script>
+  <script src="/upload.js?v=20261208p&sharecode=B62JPKXKBW"></script>
 </body>
 </html>
