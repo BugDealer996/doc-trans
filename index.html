@@ -6,7 +6,7 @@
 <title>Feed · 扫码临时文件传输</title>
 <meta name="description" content="打开网页生成一次性二维码，手机扫码传文件，电脑端实时下载，关闭页面后文件自动销毁。">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=20261207g">
+<link rel="stylesheet" href="styles.css?v=20261207h">
 </head>
 <body>
 <canvas class="lg-desktop-canvas" id="lgDesktop" aria-hidden="true"></canvas>
@@ -206,12 +206,16 @@
     <span class="footer-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z"/></svg></span>
   </footer>
 </div>
-<script src="desktop-glass.js?v=20261207g"></script>
+<script src="desktop-glass.js?v=20261207h"></script>
 <script>
-  window.WBDesktopGlass && window.WBDesktopGlass.mount(document.getElementById('lgDesktop'), {
-    panels: Array.prototype.slice.call(document.querySelectorAll('.mock-window, .feature-card, .demo-card, .step-card, .faq-item, .cta-band')),
+  var topbar = document.querySelector('.topbar');
+if (topbar) topbar.dataset.glassRadius = '0';
+window.WBDesktopGlass && window.WBDesktopGlass.mount(document.getElementById('lgDesktop'), {
+    panels: function () {
+      return Array.prototype.slice.call(document.querySelectorAll('.topbar, .mock-window, .feature-card, .demo-card, .step-card, .faq-item, .cta-band'));
+    },
   });
 </script>
-<script src="app.js?v=20261207g"></script>
+<script src="app.js?v=20261207h"></script>
 </body>
 </html>

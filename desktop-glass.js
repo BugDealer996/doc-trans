@@ -18,8 +18,8 @@
     'uniform vec2 iRes;',
     'uniform sampler2D iBg;',
     'uniform vec4 uPanels[16];',
+    'uniform float uRadii[16];',
     'uniform int uPanelCount;',
-    'uniform float uRadius;',
     'uniform float uRefract;',
     'uniform float uAberr;',
 
@@ -34,9 +34,9 @@
     '  return min(m, 0.0) + length(max(q, 0.0)) - r;',
     '}',
 
-    'vec3 glassLayer(vec3 base, vec2 fc, vec2 uv, vec4 panel){',
+    'vec3 glassLayer(vec3 base, vec2 fc, vec2 uv, vec4 panel, float rad){',
     '  vec2 p = fc - panel.xy;',
-    '  float d = sdRoundRect(p, panel.zw, uRadius);',
+    '  float d = sdRoundRect(p, panel.zw, rad);',
     '  if(d > 0.0){',
     '    float sh = (1.0 - smoothstep(0.0, 22.0, d)) * 0.05;',
     '    return base * (1.0 - sh);',
@@ -44,8 +44,8 @@
 
     '  float e = 1.5;',
     '  vec2 n = normalize(vec2(',
-    '    sdRoundRect(p + vec2(e, 0.0), panel.zw, uRadius) - d,',
-    '    sdRoundRect(p + vec2(0.0, e), panel.zw, uRadius) - d',
+    '    sdRoundRect(p + vec2(e, 0.0), panel.zw, rad) - d,',
+    '    sdRoundRect(p + vec2(0.0, e), panel.zw, rad) - d',
     '  ));',
     '  float depth = clamp(-d / 180.0, 0.0, 1.0);',
     '  float bend = (1.0 - depth) * (1.0 - depth);',
@@ -69,7 +69,7 @@
     '  vec3 col = texture2D(iBg, uv).rgb;',
     '  for(int i = 0; i < 16; i++){',
     '    if(i >= uPanelCount) break;',
-    '    col = glassLayer(col, fc, uv, uPanels[i]);',
+    '    col = glassLayer(col, fc, uv, uPanels[i], uRadii[i]);',
     '  }',
     '  gl_FragColor = vec4(col, 1.0);',
     '}',
@@ -115,7 +115,7 @@
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['iRes', 'iBg', 'uPanels[0]', 'uPanelCount', 'uRadius', 'uRefract', 'uAberr'].forEach((k) => {
+    ['iRes', 'iBg', 'uPanels[0]', 'uRadii[0]', 'uPanelCount', 'uRefract', 'uAberr'].forEach((k) => {
       U[k] = gl.getUniformLocation(prog, k);
     });
 
@@ -138,6 +138,7 @@
       return (Array.isArray(raw) ? raw : []).slice(0, MAX_PANELS);
     }
     const packed = new Float32Array(MAX_PANELS * 4);
+    const packedR = new Float32Array(MAX_PANELS);
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -189,6 +190,8 @@
         packed[o + 1] = ((follow ? cr.bottom : vh) - b.top - b.height / 2) * DPR;
         packed[o + 2] = Math.max(1, b.width / 2) * DPR;
         packed[o + 3] = Math.max(1, b.height / 2) * DPR;
+        const custom = parseFloat(el.dataset && el.dataset.glassRadius);
+        packedR[count] = (isFinite(custom) ? custom : ((opts && opts.radius) || 22)) * DPR;
         count += 1;
       });
       return count;
@@ -222,8 +225,8 @@
       gl.uniform2f(U.iRes, W, H);
       gl.uniform1i(U.iBg, 0);
       gl.uniform4fv(U['uPanels[0]'], packed);
+      gl.uniform1fv(U['uRadii[0]'], packedR);
       gl.uniform1i(U.uPanelCount, count);
-      gl.uniform1f(U.uRadius, ((opts && opts.radius) || 22) * DPR);
       gl.uniform1f(U.uRefract, (opts && opts.refract) != null ? opts.refract : 0.30);
       gl.uniform1f(U.uAberr, (opts && opts.aberr) != null ? opts.aberr : 0.02);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
