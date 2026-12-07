@@ -200,19 +200,17 @@ body.upload-page {
 /* 投放区：虚线玻璃卡 */
 .drop-zone {
   padding: 46px 26px 40px; text-align: center; outline: none; cursor: pointer;
-  background: rgba(255, 255, 255, .92);
-  -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%);
-  border: 1.5px dashed rgba(158, 170, 194, .7);
+  background: transparent;
+  border: 1.5px dashed rgba(158, 170, 194, .65);
   border-radius: 22px;
-  box-shadow: 0 22px 64px rgba(37, 99, 235, .08), inset 0 1px 0 rgba(255,255,255,.7);
-  transition: border-color .25s, background .25s, transform .25s cubic-bezier(.2,.9,.3,1.2), box-shadow .25s;
+  box-shadow: none;
+  transition: border-color .25s, background .25s, transform .25s cubic-bezier(.2,.9,.3,1.2);
 }
 .drop-zone:focus-visible { border-color: var(--blue); }
 .drop-zone.dragging, .drop-zone.snap {
   border-color: var(--blue);
-  background: rgba(235, 243, 255, .82);
+  background: rgba(235, 243, 255, .5);
   transform: scale(1.02);
-  box-shadow: 0 26px 70px rgba(37, 99, 235, .16), 0 0 0 6px rgba(37,99,235,.08);
 }
 .drop-zone h1 { margin: 22px 0 0; font-size: 22px; font-weight: 800; color: #1f2a44; letter-spacing: -.5px; }
 .drop-actions { margin-top: 20px; display: flex; justify-content: center; }
