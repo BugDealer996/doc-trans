@@ -30,11 +30,22 @@ svg { display: block; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, .72);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border-bottom: 1px solid rgba(232, 236, 247, .85);
 }
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, .58);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(232, 236, 247, .9);
+  pointer-events: none;
+}
+.topbar > * { position: relative; z-index: 1; }
+body { overflow-x: hidden; }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-mark {
   width: 32px; height: 32px;
