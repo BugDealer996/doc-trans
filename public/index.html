@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>闪传 · 扫码即传</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="3" y="3" width="42" height="42" rx="13" fill="#2563eb"/>
+          <path d="M14 20v-4a2 2 0 0 1 2-2h4M28 14h4a2 2 0 0 1 2 2v4M34 28v4a2 2 0 0 1-2 2h-4M20 34h-4a2 2 0 0 1-2-2v-4"
+                stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <path d="M14 24h20" stroke="#a9ccff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="2.7" fill="#fff"/>
+        </svg>
+        <span>闪传<span class="brand-dot">.</span></span>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill" id="livePill"><i></i><span id="liveText">生成房间中</span></span>
+        <button class="text-btn" id="destroyBtn" type="button">销毁房间</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="hero">
+        <p class="kicker">SCAN · DROP · GONE</p>
+        <h1>扫一下，<br /><span class="gradient">文件就到了。</span></h1>
+        <p class="lede">把二维码给身边的人，他们扫完就能把文件丢进来。<br />你关掉这个页面，房间和文件一起消失。</p>
+        <div class="steps">
+          <div class="step"><b>01</b><span>打开网页</span></div>
+          <div class="step"><b>02</b><span>扫码上传</span></div>
+          <div class="step"><b>03</b><span>挑着下载</span></div>
+        </div>
+      </section>
+
+      <section class="card qr-card" id="qrCard">
+        <div class="qr-wrap">
+          <div class="qr-frame">
+            <img id="qrImg" alt="扫码上传二维码" />
+            <div class="scanline"></div>
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          </div>
+        </div>
+        <div class="room-row">
+          <div>
+            <span class="micro">房间号</span>
+            <strong id="roomCode">···· ····</strong>
+          </div>
+          <button class="pill-btn" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h9v11H9zM6 15H4V4h11v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            复制链接
+          </button>
+        </div>
+        <p class="micro center">仅此设备有效 · 关闭页面即销毁</p>
+      </section>
+
+      <section class="card inbox">
+        <div class="inbox-head">
+          <h2>收到的文件 <span class="count" id="fileCount">0</span></h2>
+          <button class="pill-btn subtle" id="downloadAll" type="button" hidden>全部下载</button>
+        </div>
+        <div class="empty" id="emptyState">
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p>还没有文件飞过来</p>
+          <small>扫上面的二维码，随便什么格式都能传</small>
+        </div>
+        <ul class="file-list" id="fileList"></ul>
+      </section>
+    </main>
+
+    <footer class="foot">临时中转 · 不登录 · 不留存</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <script src="/ui.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

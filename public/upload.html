@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>丢文件进来 · 闪传</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body class="upload-page">
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="upload-shell">
+    <header class="upload-top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="3" y="3" width="42" height="42" rx="13" fill="#2563eb"/>
+          <path d="M14 20v-4a2 2 0 0 1 2-2h4M28 14h4a2 2 0 0 1 2 2v4M34 28v4a2 2 0 0 1-2 2h-4M20 34h-4a2 2 0 0 1-2-2v-4"
+                stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          <path d="M14 24h20" stroke="#a9ccff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="2.7" fill="#fff"/>
+        </svg>
+        <span>闪传<span class="brand-dot">.</span></span>
+      </div>
+      <span class="live-pill quiet"><i></i>已连接</span>
+    </header>
+
+    <main id="uploadMain">
+      <p class="kicker">SEND A FILE</p>
+      <h1>把文件<br /><span class="gradient">丢进来</span></h1>
+      <p class="lede">传到 <b id="roomTag">···· ····</b> 的临时房间</p>
+
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="选择文件">
+        <div class="drop-ring">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15v18M15 24h18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+        </div>
+        <strong>点击选择文件</strong>
+        <span>也可以把文件拖到这里</span>
+        <input type="file" id="fileInput" multiple hidden />
+      </div>
+
+      <div class="upload-actions">
+        <button class="pill-btn" id="cameraBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-2h4l2 2h4v11H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+          拍照上传
+        </button>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+      </div>
+
+      <p class="micro center ledger">支持任意格式 · 单个最大 1 GB · 对方关页后自动消失</p>
+      <ul class="queue" id="queue"></ul>
+    </main>
+
+    <section class="expired" id="expired" hidden>
+      <div class="expired-mark"><span></span></div>
+      <h2>这个房间已经消失了</h2>
+      <p>对方可能关掉了网页。让对方重新打开，再扫一次新的二维码吧。</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <script src="/ui.js"></script>
+  <script src="/upload.js"></script>
+</body>
+</html>
