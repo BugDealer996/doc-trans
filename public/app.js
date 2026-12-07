@@ -177,17 +177,6 @@
     if (el) el.addEventListener('click', copyLink);
   });
 
-  if (window.matchMedia('(hover: hover)').matches) {
-    const card = $('streamPanel');
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const dx = (event.clientX - rect.left) / rect.width - .5;
-      const dy = (event.clientY - rect.top) / rect.height - .5;
-      card.style.transform = `perspective(1000px) rotateX(${(-dy * 3).toFixed(2)}deg) rotateY(${(dx * 3).toFixed(2)}deg)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  }
-
   const overlay = $('dropOverlay');
   let dragDepth = 0;
   const hasFiles = (event) => Array.from((event.dataTransfer && event.dataTransfer.types) || []).includes('Files');

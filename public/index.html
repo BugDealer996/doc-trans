@@ -9,121 +9,48 @@
   <link rel="stylesheet" href="/styles.css" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
-<body data-title="title_desktop">
-  <div class="site">
+<body class="tool-page" data-title="title_desktop">
+  <div class="wrap">
     <header class="topbar">
       <div class="brand">
         <img class="logo" src="/favicon.svg" alt="" />
         <span data-i18n="brand">投喂</span>
       </div>
-      <nav class="nav">
-        <a href="#features" data-i18n="nav_feature">功能</a>
-        <a href="#try" data-i18n="nav_experience">体验</a>
-        <a href="#faq" data-i18n="nav_faq">问答</a>
-      </nav>
-      <button class="nav-cta" id="navCopyBtn" type="button" data-i18n="nav_cta">复制链接</button>
+      <button class="top-copy" id="navCopyBtn" type="button" data-i18n="nav_cta">复制链接</button>
     </header>
 
-    <main>
-      <section class="hero" id="try">
-        <div class="hero-copy">
-          <span class="hero-badge"><i></i><span data-i18n="hero_badge">扫码即传 · 关页即消失</span></span>
-          <h1><span class="hero-line-a" data-i18n="hero_a">扫一下，</span><br /><span class="hero-line-b" data-i18n="hero_b">文件就到了。</span></h1>
-          <p class="hero-lede" data-i18n="lede">打开网页就有专属二维码。手机扫一下，文件直接丢进来，关掉页面全部清空。</p>
-          <div class="hero-actions">
-            <button class="btn-primary" id="heroCopyBtn" type="button" data-i18n="cta_primary">复制上传链接</button>
-            <a class="btn-secondary" href="#features" data-i18n="cta_secondary">开始投喂</a>
+    <main class="main">
+      <div class="intro">
+        <h1><span class="a" data-i18n="hero_a">扫一下，</span><span class="b" data-i18n="hero_b">文件就到了。</span></h1>
+        <p class="promise"><span data-i18n="faq1_q">文件会保存到云端吗？</span><b data-i18n="faq1_a">不会，退出后就会消失。</b></p>
+      </div>
+
+      <div class="board" id="streamPanel">
+        <section class="col col-qr">
+          <div class="col-head"><span data-i18n="qr_hint">仅此设备有效 · 关闭页面即销毁</span></div>
+          <div class="qr-stage" id="qrStage"><img id="qrImg" alt="QR code" /></div>
+          <p class="live" id="liveText" data-i18n="live_creating">生成房间中</p>
+          <button class="btn-primary" id="heroCopyBtn" type="button" data-i18n="cta_primary">复制上传链接</button>
+          <p class="col-hint" data-i18n="desktop_drop_hint">也可以把文件直接拖到这个页面</p>
+        </section>
+
+        <section class="col col-files">
+          <div class="col-head">
+            <span class="head-title" data-i18n="win_label">收到的文件</span>
+            <span class="count" id="fileCount">0</span>
           </div>
-          <p class="hero-foot"><span data-i18n="hero_foot">无需账号 · 任意格式 · 关页即销毁</span></p>
-        </div>
-
-        <div class="hero-visual">
-          <div class="win" id="streamPanel">
-            <div class="win-bar">
-              <span class="win-dots"><i></i><i></i><i></i></span>
-              <span class="win-title" data-i18n="win_title">投喂工作台</span>
-              <span class="win-badge" data-i18n="win_badge">LIVE</span>
-            </div>
-            <div class="win-body">
-              <div class="qr-stage" id="qrStage"><img id="qrImg" alt="QR code" /></div>
-              <p class="win-status" id="liveText" data-i18n="live_creating">生成房间中</p>
-              <div class="win-divider"></div>
-              <div class="win-inbox-head">
-                <span data-i18n="win_label">收到的文件</span>
-                <span class="count" id="fileCount">0</span>
-              </div>
-              <div class="win-empty" id="emptyState">
-                <p data-i18n="empty_title">还没有文件</p>
-                <small data-i18n="win_hint">手机扫码后，文件会出现在这里</small>
-              </div>
-              <ul class="file-list" id="fileList"></ul>
-              <div class="win-foot">
-                <button class="text-btn" id="copyBtn" type="button" data-i18n="copy">复制链接</button>
-                <button class="text-btn" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
-                <button class="text-btn danger" id="destroyBtn" type="button" data-i18n="destroy">销毁房间</button>
-              </div>
-            </div>
+          <div class="win-empty" id="emptyState">
+            <p data-i18n="empty_title">还没有文件</p>
+            <small data-i18n="win_hint">手机扫码后，文件会出现在这里</small>
           </div>
-        </div>
-      </section>
-
-      <section class="stats">
-        <div class="stat"><strong>∞</strong><span data-i18n="stat_formats">支持格式</span></div>
-        <div class="stat"><strong>1 GB</strong><span data-i18n="stat_gone">单文件上限</span></div>
-        <div class="stat"><strong>0</strong><span data-i18n="stat_rooms">关页即焚</span></div>
-      </section>
-
-      <section class="section" id="features">
-        <span class="section-kicker" data-i18n="feature_kicker">WHY IT WORKS</span>
-        <h2 data-i18n="feature_title">三步，就这么简单</h2>
-        <p class="section-sub" data-i18n="feature_sub">没有账号，没有设置，没有多余步骤。</p>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="f-icon">01</span>
-            <h3 data-i18n="feature1_title">打开就有码</h3>
-            <p data-i18n="feature1_text">每次打开网页自动生成唯一二维码，只在这台设备上有效。</p>
-          </article>
-          <article class="feature-card">
-            <span class="f-icon">02</span>
-            <h3 data-i18n="feature2_title">扫码就投喂</h3>
-            <p data-i18n="feature2_text">手机扫一下就能传，文档、图片、视频、压缩包，什么格式都行。</p>
-          </article>
-          <article class="feature-card">
-            <span class="f-icon">03</span>
-            <h3 data-i18n="feature3_title">关页就消失</h3>
-            <p data-i18n="feature3_text">关掉页面或手动销毁，房间和文件立刻清空，什么都不留。</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="faq">
-        <span class="section-kicker" data-i18n="faq_kicker">GOOD TO KNOW</span>
-        <h2 data-i18n="faq_title">你可能想问</h2>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary><span data-i18n="faq1_q">文件会保存到云端吗？</span><i>+</i></summary>
-            <p data-i18n="faq1_a">不会。文件只在当前会话的临时空间里，关页即销毁，不上传任何云端。</p>
-          </details>
-          <details class="faq-item">
-            <summary><span data-i18n="faq2_q">支持多大的文件？</span><i>+</i></summary>
-            <p data-i18n="faq2_a">单个文件最大 1 GB，格式完全不限，文档、图片、视频、压缩包都可以。</p>
-          </details>
-          <details class="faq-item">
-            <summary><span data-i18n="faq3_q">二维码给别人扫安全吗？</span><i>+</i></summary>
-            <p data-i18n="faq3_a">二维码只在房间有效期内可用，关页后立即失效。别人扫码只能往这个页面传文件，看不到或下载已有文件。</p>
-          </details>
-          <details class="faq-item">
-            <summary><span data-i18n="faq4_q">能传多少文件？</span><i>+</i></summary>
-            <p data-i18n="faq4_a">一个房间最多 200 个文件，全部可以单独下载或一键打包带走。</p>
-          </details>
-        </div>
-      </section>
-
-      <section class="cta-band">
-        <h2 data-i18n="cta_band_title">现在就投喂一个。</h2>
-        <p data-i18n="cta_band_sub">打开页面，二维码已经在那儿了。</p>
-        <button class="btn-primary" id="bandCopyBtn" type="button" data-i18n="cta_band_btn">复制上传链接</button>
-      </section>
+          <ul class="file-list" id="fileList"></ul>
+          <div class="col-foot">
+            <button class="text-btn" id="copyBtn" type="button" data-i18n="copy">复制链接</button>
+            <button class="text-btn" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
+            <button class="text-btn danger" id="destroyBtn" type="button" data-i18n="destroy">销毁房间</button>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="footer">
