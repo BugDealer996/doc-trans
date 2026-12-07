@@ -342,6 +342,9 @@ body.upload-page {
 /* 玻璃气泡场：每一颗都是用真实照片做球面折射后的纹理，位置由物理引擎积分 */
 .glass-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
 .bubble-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.refract-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.bubble-field.has-refract .refract-canvas { opacity: 1; }
+.bubble-field.has-refract .glass-bubble { display: none; }
 .intro .bubble-field { z-index: 3; opacity: .8; }
 .glass-bubble {
   position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden;
@@ -376,7 +379,7 @@ body.upload-page {
 /* 投放区：虚线玻璃卡 */
 .drop-zone {
   position: relative; z-index: 2;
-  padding: 120px 26px 34px; text-align: center; outline: none; cursor: pointer;
+  padding: 215px 26px 34px; text-align: center; outline: none; cursor: pointer;
   background: transparent;
   border: 0;
   border-radius: 0;

@@ -44,6 +44,11 @@
     if (!field) return null;
     const opts = options || {};
     const bubbles = [];
+    // WebGL 实时折射：球与球互相折射场景纹理；失败则回退到烘焙贴图
+    const refractor = opts.refractCanvas && window.WBRefract
+      ? window.WBRefract.create(opts.refractCanvas, TEXTURES)
+      : null;
+    if (refractor && field.classList) field.classList.add('has-refract');
     let W = field.clientWidth || 320;
     let H = field.clientHeight || 560;
     let active = opts.active !== false;
@@ -69,18 +74,21 @@
 
     function targetFor(size) {
       const origin = rectOrigin(field, opts.originEl);
+      const shift = opts.yShift || 0;
       if (!cfg.clusterTop) {
         const magnet = opts.magnetY || H * 0.48;
         return {
           x: W / 2 + (Math.random() - 0.5) * W * 0.62,
-          y: magnet + (Math.random() - 0.5) * H * 0.18,
+          y: magnet + shift + (Math.random() - 0.5) * H * 0.18,
         };
       }
       // 参考动画不是水平带，而是从圆圈向上张开的漏斗云团：
       // 越靠上，横向铺得越开；越靠下，越收拢到圆圈正上方。
-      const topY = Math.max(-8, Math.min(cfg.top, H * 0.12));
+      // yShift 让整团气泡相对圆圈下移，达到视觉居中平衡。
+      const topY = Math.max(-8, Math.min(cfg.top, H * 0.12)) + shift;
       // 与中心圆圈留出真实空隙：参考动画里气泡聚在圆圈上方，不糊住圆圈
-      const bottomY = Math.max(topY + 18, Math.min(origin.y - origin.radius - size * 0.62 - 12, H * 0.58));
+      const bottomLimit = Math.min(origin.y - origin.radius - size * 0.62 - 36, H * 0.72) + shift;
+      const bottomY = Math.max(topY + 18, bottomLimit);
       const bias = Math.pow(Math.random(), 1.55);
       const y = topY + (bottomY - topY) * bias;
       const t = (y - topY) / Math.max(1, bottomY - topY);
@@ -123,6 +131,7 @@
 
       const b = {
         texture: texture,
+        texIndex: TEXTURES.indexOf(texture),
         echoes: echoes,
         sheen: sheen,
         el: el,
@@ -265,15 +274,15 @@
           const ox = b.x - repeller.x;
           const oy = b.y - repeller.y;
           const od = Math.sqrt(ox * ox + oy * oy) || 0.001;
-          const safe = repeller.radius + b.size * 0.48 + 8;
+          const safe = repeller.radius + b.size * 0.48 + 18;
           if (od < safe) {
             const nx = ox / od;
             const ny = oy / od;
             const push = (safe - od) * 0.42;
             b.x += nx * push;
             b.y += ny * push;
-            b.vx += nx * push * 3.2;
-            b.vy += ny * push * 3.2;
+            b.vx += nx * Math.min(push, 8) * 2.4;
+            b.vy += ny * Math.min(push, 8) * 2.4;
           }
         }
 
@@ -326,7 +335,8 @@
         nextSpawn = now + (520 + Math.random() * 380) / (1 + energy * 0.35);
       }
 
-      for (let i = 0; i < bubbles.length; i += 1) paint(bubbles[i]);
+      if (refractor) refractor.render(bubbles);
+      else for (let i = 0; i < bubbles.length; i += 1) paint(bubbles[i]);
     }
 
     function setActive(value) {
@@ -349,6 +359,7 @@
     function destroy() {
       cancelAnimationFrame(raf);
       clear();
+      if (refractor) refractor.resize();
     }
 
     raf = requestAnimationFrame(integrate);
