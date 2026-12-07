@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '20261208e';
+  const VERSION = '20261208j';
   const SHARECODE = 'B62JPKXKBW';
   // 12 / 13 / 14 / 22 已按用户要求移除；27-31 为新提供的五张壁纸。
   const TEXTURES = Array.from({ length: 31 }, (_, i) => (
@@ -10,39 +10,49 @@
   ));
 
   // 参考动画里高饱和、细节丰富的球体更常出现；近乎纯白/纯黑的照片降低权重。
+  // 27-31 是用户新加的 5 张壁纸（鹦鹉/车站/雪猫/玫瑰/草猫），提高权重保证常出现
   const WEIGHTS = [
-    3, 4, 4, 1, 4, 4, 4, 4, 4, 2, 4, 0, 0, 0, 2, 4,
-    4, 4, 4, 4, 2, 0, 4, 2, 4, 4, 2, 5, 5, 4, 4,
+    2, 3, 3, 1, 3, 3, 3, 3, 3, 2, 3, 0, 0, 0, 2, 3,
+    3, 3, 3, 3, 2, 0, 3, 2, 3, 3, 9, 9, 9, 9, 9,
   ];
   const WEIGHT_SUM = WEIGHTS.reduce((a, b) => a + b, 0);
 
-  // 最近用过的纹理：连续冒出的球尽量不重复同一张图片
-  const RECENT = [];
-  const RECENT_MAX = 16;
+  // 纹理去重：优先选当前场上「没有出现过」的图片；只有池子用尽才允许重复。
+  // inUse 由气泡引擎在 spawn / 销毁时维护，保证同一时刻尽量不撞图。
+  const inUse = Object.create(null);
 
   function randomIndex() {
-    const candidates = [];
+    const fresh = [];
     let sum = 0;
     for (let i = 0; i < WEIGHTS.length; i += 1) {
-      if (WEIGHTS[i] <= 0 || RECENT.indexOf(i) >= 0) continue;
-      candidates.push(i);
+      if (WEIGHTS[i] <= 0 || inUse[i]) continue;
+      fresh.push(i);
       sum += WEIGHTS[i];
     }
-    // 候选不足时回退到全部可用纹理，避免死循环
-    if (!candidates.length) {
-      for (let i = 0; i < WEIGHTS.length; i += 1) {
-        if (WEIGHTS[i] > 0) { candidates.push(i); sum += WEIGHTS[i]; }
+    let pick = -1;
+    if (fresh.length) {
+      let r = Math.random() * sum;
+      pick = fresh[fresh.length - 1];
+      for (let k = 0; k < fresh.length; k += 1) {
+        r -= WEIGHTS[fresh[k]];
+        if (r <= 0) { pick = fresh[k]; break; }
       }
+    } else {
+      // 场上气泡数超过纹理数，退而求其次：选当前最少的那张
+      let min = Infinity;
+      for (let i = 0; i < WEIGHTS.length; i += 1) {
+        if (WEIGHTS[i] <= 0) continue;
+        const c = inUse[i] || 0;
+        if (c < min) { min = c; pick = i; }
+      }
+      if (pick < 0) pick = 0;
     }
-    let r = Math.random() * sum;
-    let pick = candidates[candidates.length - 1];
-    for (let k = 0; k < candidates.length; k += 1) {
-      r -= WEIGHTS[candidates[k]];
-      if (r <= 0) { pick = candidates[k]; break; }
-    }
-    RECENT.push(pick);
-    while (RECENT.length > RECENT_MAX) RECENT.shift();
+    inUse[pick] = (inUse[pick] || 0) + 1;
     return pick;
+  }
+
+  function releaseIndex(idx) {
+    if (inUse[idx] > 0) inUse[idx] -= 1;
   }
 
   function randomTexture() {
@@ -94,6 +104,19 @@
     function measure() {
       W = field.clientWidth || W;
       H = field.clientHeight || H;
+    }
+
+    // 气泡从圆圈背后冒出的通道半宽：圆圈内最窄，越往上越张开成漏斗云团。
+    // 这保证气泡绝不会从圆圈左右两侧或下方冒出来。
+    function channelHalfWidth(y, origin) {
+      if (!origin) return W * 0.5;
+      const top = origin.y - origin.radius - 10;
+      if (y >= origin.y - origin.radius * 0.3) return origin.radius * 0.20;
+      if (y >= top) {
+        const t = (origin.y - origin.radius * 0.3 - y) / Math.max(1, origin.y - origin.radius * 0.3 - top);
+        return origin.radius * 0.20 + t * W * 0.14;
+      }
+      return W * 0.52;
     }
 
     function targetFor(size) {
@@ -258,6 +281,7 @@
           b.opacity = Math.max(0, (b.life - b.age) / 1.1);
           if (b.age >= b.life) {
             b.el.remove();
+            releaseIndex(b.texIndex);
             bubbles.splice(i, 1);
             continue;
           }
@@ -294,21 +318,18 @@
         b.x += b.vx * dt;
         b.y += b.vy * dt;
 
-        // 中心圆圈是实体：气泡被它排开，不会糊在上传口上
+        // 气泡从圆圈背后沿窄通道向上冒出：横向收束回通道，绝不向两侧或下方弹开
         if (repeller) {
-          const ox = b.x - repeller.x;
-          const oy = b.y - repeller.y;
-          const od = Math.sqrt(ox * ox + oy * oy) || 0.001;
-          const safe = repeller.radius + b.size * 0.48 + 18;
-          if (od < safe) {
-            const nx = ox / od;
-            const ny = oy / od;
-            const push = (safe - od) * 0.42;
-            b.x += nx * push;
-            b.y += ny * push;
-            b.vx += nx * Math.min(push, 8) * 2.4;
-            b.vy += ny * Math.min(push, 8) * 2.4;
+          const half = channelHalfWidth(b.y, repeller);
+          const dx = b.x - repeller.x;
+          if (Math.abs(dx) > half) {
+            const over = Math.abs(dx) - half;
+            const sign = dx > 0 ? 1 : -1;
+            b.x -= sign * over * 0.6;
+            b.vx -= sign * over * 1.8;
           }
+          // 圆圈背后的气泡持续获得上升推力，从圆圈上沿喷涌而出
+          if (b.y > repeller.y - repeller.radius && b.vy > -10) b.vy -= 30 * dt;
         }
 
         const r = b.size / 2;
@@ -346,6 +367,19 @@
             a.vy -= impulse * invA * dy;
             b.vx += impulse * invB * dx;
             b.vy += impulse * invB * dy;
+          }
+        }
+      }
+
+      // 碰撞后再做一次硬通道约束：任何球都不会停留在圆圈左右两侧/下方
+      if (repeller) {
+        for (let i = 0; i < bubbles.length; i += 1) {
+          const b = bubbles[i];
+          const half = channelHalfWidth(b.y, repeller);
+          const dx = b.x - repeller.x;
+          if (Math.abs(dx) > half) {
+            b.x = repeller.x + (dx > 0 ? 1 : -1) * half;
+            b.vx *= 0.35;
           }
         }
       }
