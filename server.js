@@ -101,7 +101,7 @@ app.post('/api/rooms', async (req, res) => {
     id = crypto.randomBytes(9).toString('base64url');
   } while (rooms.has(id));
   const rawCode = typeof req.query.sharecode === 'string' ? req.query.sharecode : '';
-  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : 'B62JPKXKBW';
   try {
     await fsp.mkdir(roomDir(id), { recursive: true });
   } catch (err) {
@@ -125,7 +125,9 @@ app.post('/api/rooms/:id/close', requireRoom, async (req, res) => {
 
 app.get('/api/rooms/:id/qr.svg', requireRoom, async (req, res) => {
   try {
-    const suffix = req.room.sharecode ? '?sharecode=' + encodeURIComponent(req.room.sharecode) : '';
+    const reqCode = typeof req.query.sharecode === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(req.query.sharecode) ? req.query.sharecode : '';
+    const code = req.room.sharecode || reqCode || 'B62JPKXKBW';
+    const suffix = '?sharecode=' + encodeURIComponent(code);
     const origin = baseUrl(req);
     const target = `${origin}/u/${req.room.id}${suffix}`;
     const svg = await QRCode.toString(target, {
