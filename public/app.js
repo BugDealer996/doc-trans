@@ -89,8 +89,7 @@
     clearInterval(pollTimer);
     clearInterval(pingTimer);
     $('liveText').textContent = window.WBText('live_dead');
-    $('livePill').classList.add('dead');
-    $('qrCard').style.opacity = '.42';
+    $('streamPanel').classList.add('dead');
     $('emptyState').querySelector('p').textContent = window.WBText('expired_title');
     window.WBToast(message);
   }
@@ -138,8 +137,7 @@
       roomId = data.id;
       $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
       $('liveText').textContent = window.WBText('live_online');
-      $('livePill').classList.remove('dead');
-      $('qrCard').style.opacity = '1';
+      $('streamPanel').classList.remove('dead');
       $('emptyState').querySelector('p').textContent = window.WBText('empty_title');
       render([]);
       poll();
@@ -147,12 +145,12 @@
       pingTimer = setInterval(ping, 20_000);
     } catch (_) {
       $('liveText').textContent = window.WBText('live_failed');
-      $('livePill').classList.add('dead');
+      $('streamPanel').classList.add('dead');
       window.WBToast(window.WBText('toast_create_fail'));
     }
   }
 
-  async function copyLink() {
+  async function copyLink(event) {
     if (!roomId) return;
     const link = location.origin + '/u/' + roomId + (sharecode ? '?sharecode=' + encodeURIComponent(sharecode) : '');
     try {
@@ -161,27 +159,31 @@
       window.prompt(window.WBText('prompt_copy'), link);
       return;
     }
-    const button = $('copyBtn');
-    const label = $('copyLabel');
-    const original = label.textContent;
-    label.textContent = window.WBText('copied');
-    button.classList.add('copied');
-    setTimeout(() => {
-      label.textContent = original;
-      button.classList.remove('copied');
-    }, 1500);
+    const button = event && event.currentTarget;
+    if (button) {
+      const original = button.textContent;
+      button.textContent = window.WBText('copied');
+      button.classList.add('copied');
+      setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove('copied');
+      }, 1500);
+    }
     window.WBToast(window.WBText('toast_copied'));
   }
 
-  $('copyBtn').addEventListener('click', copyLink);
+  ['copyBtn', 'navCopyBtn', 'heroCopyBtn', 'bandCopyBtn'].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener('click', copyLink);
+  });
 
   if (window.matchMedia('(hover: hover)').matches) {
-    const card = $('qrCard');
+    const card = $('streamPanel');
     card.addEventListener('pointermove', (event) => {
       const rect = card.getBoundingClientRect();
       const dx = (event.clientX - rect.left) / rect.width - .5;
       const dy = (event.clientY - rect.top) / rect.height - .5;
-      card.style.transform = `perspective(900px) rotateX(${(-dy * 5).toFixed(2)}deg) rotateY(${(dx * 5).toFixed(2)}deg)`;
+      card.style.transform = `perspective(1000px) rotateX(${(-dy * 3).toFixed(2)}deg) rotateY(${(dx * 3).toFixed(2)}deg)`;
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   }
