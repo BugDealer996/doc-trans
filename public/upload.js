@@ -44,7 +44,20 @@
     $('folder').hidden = count === 0 && $('queue').children.length === 0;
   }
 
-  // 文件被投入文件夹的动画
+  // 一批文件同时落入时合并成一次冲击，避免连续弹跳看起来像抖动
+  let impactTimer = null;
+  function scheduleImpact() {
+    if (impactTimer) return;
+    impactTimer = setTimeout(() => {
+      impactTimer = null;
+      if (window.WBMotion) {
+        window.WBMotion.impact($('folder'));
+        window.WBMotion.pop($('folderCount'));
+      }
+    }, 90);
+  }
+
+  // 文件被投入文件夹：用真实重力抛物线 + 阻尼落点，不再用生硬的关键帧
   function flyIntoFolder(file, done) {
     const folder = $('folder');
     const from = $('uploadCore').getBoundingClientRect();
@@ -55,20 +68,19 @@
     chip.style.top = from.top + from.height / 2 + 'px';
     $('flyLayer').appendChild(chip);
     const target = folder.hidden ? $('dropZone').getBoundingClientRect() : folder.getBoundingClientRect();
-    const fx = target.left + target.width / 2 - (from.left + from.width / 2);
-    const fy = target.top + target.height / 2 - (from.top + from.height / 2);
-    chip.style.setProperty('--fx', fx + 'px');
-    chip.style.setProperty('--fy', fy + 'px');
-    requestAnimationFrame(() => chip.classList.add('fly'));
-    setTimeout(() => {
-      chip.remove();
-      folder.classList.remove('bump');
-      $('folderCount').classList.remove('pop');
-      void folder.offsetWidth;
-      folder.classList.add('bump');
-      $('folderCount').classList.add('pop');
+    const to = {
+      x: target.left + target.width / 2 - (from.left + from.width / 2),
+      y: target.top + target.height / 2 - (from.top + from.height / 2),
+    };
+    const land = () => {
+      scheduleImpact();
       done();
-    }, 660);
+    };
+    if (window.WBMotion) window.WBMotion.fly(chip, { x: 0, y: 0 }, to, land);
+    else {
+      chip.style.transform = `translate(${to.x}px,${to.y}px)`;
+      setTimeout(() => { chip.remove(); land(); }, 660);
+    }
   }
 
   function settle(ok) {
@@ -125,6 +137,7 @@
 
     li.append(top, note, track);
     $('queue').prepend(li);
+    if (window.WBMotion) window.WBMotion.enterQueue(li);
     enableCardDrag(li);
     return { li, state, bar, note };
   }
@@ -194,7 +207,11 @@
   }
 
   function enqueue(files) {
-    Array.from(files || []).forEach((file, index) => {
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    // 先让收件夹出现，第一个文件也能准确飞进文件夹
+    $('folder').hidden = false;
+    list.forEach((file, index) => {
       flyIntoFolder(file, () => {
         const item = makeItem(file);
         pending.push({ file, item });
@@ -238,6 +255,14 @@
   const fileInput = $('fileInput');
   const drop = $('dropZone');
 
+  // 微信/企业微信内置浏览器里 file input 经常被拦截，给出可操作的提示
+  // i18n 会在 DOMContentLoaded 统一写入 data-i18n 文案，所以提示要排在它之后
+  if (/MicroMessenger|WeChat/i.test(navigator.userAgent)) {
+    document.addEventListener('DOMContentLoaded', () => {
+      $('sourceHint').textContent = window.WBText('wechat_hint');
+    });
+  }
+
   drop.addEventListener('click', (event) => {
     if (event.target.closest('button, input')) return;
     fileInput.click();
@@ -263,6 +288,7 @@
     fileInput.value = '';
   });
 
+  $('appsBtn').addEventListener('click', () => fileInput.click());
   $('cameraBtn').addEventListener('click', () => $('cameraInput').click());
   $('cameraInput').addEventListener('change', () => {
     enqueue($('cameraInput').files);
@@ -270,10 +296,16 @@
   });
   $('sendBtn').addEventListener('click', sendPending);
 
+  let folderAnimating = false;
   $('folderHead').addEventListener('click', () => {
+    if (folderAnimating) return;
     const folder = $('folder');
-    const open = folder.classList.toggle('open');
-    $('folderBody').hidden = !open;
+    const open = !folder.classList.contains('open');
+    folderAnimating = true;
+    folder.classList.toggle('open', open);
     $('folderHead').setAttribute('aria-expanded', String(open));
+    const finish = () => { folderAnimating = false; };
+    if (window.WBMotion) window.WBMotion.reveal($('folderBody'), open, finish);
+    else { $('folderBody').hidden = !open; finish(); }
   });
 })();

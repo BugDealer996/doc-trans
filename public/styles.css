@@ -117,15 +117,16 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   background: rgba(240, 245, 255, .82);
   border: 1px solid rgba(226, 234, 252, .9);
   border-radius: 10px;
-  animation: slideIn .35s cubic-bezier(.16,1,.3,1) both;
+  will-change: transform, opacity;
+  transition: border-color .25s ease, box-shadow .25s ease;
 }
-@keyframes slideIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+.file-list li:hover { border-color: rgba(191, 211, 252, .95); box-shadow: 0 6px 18px rgba(37, 99, 235, .07); }
 .file-icon { width: 20px; height: 20px; display: grid; place-items: center; color: var(--blue); }
 .file-icon svg { width: 18px; height: 18px; }
 .file-info { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 12px; }
 .file-info strong { flex: 1 1 auto; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 650; color: #2f3d59; }
 .file-info small { flex: 0 0 auto; font-size: 11px; color: #9aa6bd; white-space: nowrap; }
-.file-note { flex: 1 1 100%; display: block; margin-top: 2px; font-size: 10px; color: #55658a; background: rgba(255,255,255,.8); border-radius: 5px; padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
+.file-note { flex: 0 1 auto; display: inline-block; margin-top: 1px; font-size: 10px; color: #5b6b8c; background: rgba(235,242,255,.92); border-radius: 999px; padding: 3px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
 .icon-btn { width: 26px; height: 26px; border: 0; background: transparent; color: #9aa6bd; border-radius: 6px; cursor: pointer; display: grid; place-items: center; transition: background .18s, color .18s; }
 .icon-btn svg { width: 15px; height: 15px; }
 .icon-btn:hover { background: #eaf1ff; color: var(--blue); }
@@ -170,8 +171,7 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 .toast::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
-.confetti { position: absolute; width: 5px; height: 5px; border-radius: 50%; animation: fall var(--dur,1s) cubic-bezier(.2,.7,.4,1) forwards; }
-@keyframes fall { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx),130px) scale(1); opacity: 0; } }
+.confetti { position: absolute; width: 5px; height: 5px; border-radius: 50%; will-change: transform, opacity; }
 
 
 /* 防 iOS 点击缩放与点击高亮 */
@@ -215,7 +215,8 @@ body.upload-page {
   box-shadow: 0 14px 34px rgba(37,99,235,.24), 0 0 0 6px rgba(37,99,235,.08);
 }
 .drop-zone h1 { margin: 22px 0 0; font-size: 22px; font-weight: 800; color: #1f2a44; letter-spacing: -.5px; }
-.drop-actions { margin-top: 20px; display: flex; justify-content: center; }
+.drop-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.source-hint { margin: 12px auto 0; max-width: 300px; font-size: 11px; line-height: 1.6; color: #9aa6bd; text-align: center; }
 
 /* 圆形上传图标 */
 .uploader { position: relative; width: 112px; height: 112px; margin: 0 auto; }
@@ -269,8 +270,7 @@ body.upload-page {
   box-shadow: 0 10px 30px rgba(37,99,235,.06);
   overflow: hidden;
 }
-.folder.bump { animation: folderBump .45s cubic-bezier(.2,1.4,.4,1); }
-@keyframes folderBump { 0% { transform: scale(1); } 40% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.folder { transform-origin: 50% 40%; will-change: transform; }
 .folder-head {
   width: 100%; display: flex; align-items: center; gap: 12px;
   border: 0; background: transparent; cursor: pointer;
@@ -284,8 +284,7 @@ body.upload-page {
   border-radius: 999px; background: var(--blue-soft); color: var(--blue);
   font-size: 12px; font-weight: 800;
 }
-.folder-count.pop { animation: countPop .4s cubic-bezier(.2,1.5,.4,1); }
-@keyframes countPop { 0% { transform: scale(.5); opacity: .4; } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.folder-count { will-change: transform; }
 .chevron { width: 18px; height: 18px; color: #9aa6bd; transition: transform .3s; }
 .folder.open .chevron { transform: rotate(180deg); }
 .folder-body { border-top: 1px solid rgba(230,234,242,.9); padding: 16px; }
@@ -303,12 +302,7 @@ body.upload-page {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fly-chip::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--blue); flex: 0 0 8px; }
-.fly-chip.fly { animation: flyToFolder .72s cubic-bezier(.5,-.2,.4,1.1) forwards; }
-@keyframes flyToFolder {
-  0% { transform: translate(0,0) scale(1); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate(var(--fx), var(--fy)) scale(.25); opacity: 0; }
-}
+.fly-chip { will-change: transform, opacity; transform-origin: 50% 50%; }
 
 /* 发送 */
 .send-bar { margin-top: 18px; }
@@ -331,11 +325,10 @@ body.upload-page {
   background: rgba(255,255,255,.74);
   -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
   box-shadow: 0 10px 30px rgba(37,99,235,.08), inset 0 1px 0 rgba(255,255,255,.9);
-  animation: snapIn .5s cubic-bezier(.2,1.3,.35,1) both;
-  transition: box-shadow .2s, transform .2s;
+  will-change: transform, opacity;
+  transition: box-shadow .25s ease;
   touch-action: none;
 }
-@keyframes snapIn { 0% { opacity: 0; transform: translateY(-26px) scale(.9); } 60% { transform: translateY(3px) scale(1.02); } 100% { opacity: 1; transform: none; } }
 .queue li.dragging { z-index: 30; box-shadow: 0 22px 50px rgba(37,99,235,.24); transform: scale(1.03) rotate(-1.5deg); transition: none; }
 .queue .q-top { display: flex; align-items: center; gap: 11px; }
 .queue .q-icon { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 8px; font-weight: 850; }

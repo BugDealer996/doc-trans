@@ -6,7 +6,7 @@
   <title>Feed · 上传文件</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261207i" />
+  <link rel="stylesheet" href="/styles.css?v=20261207k" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
@@ -33,11 +33,16 @@
         </div>
         <h1 data-i18n="upload_title">把文件丢进来</h1>
         <div class="drop-actions">
+          <button class="mini-btn" id="appsBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6h-6zM4 4h6v6H4zM4 14h6v6H4zM13 17h7m-3.5-3.5v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <span data-i18n="other_apps">从其他应用选择</span>
+          </button>
           <button class="mini-btn" id="cameraBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
             <span data-i18n="camera">拍照上传</span>
           </button>
         </div>
+        <p class="source-hint" id="sourceHint" data-i18n="source_hint">微信 / 邮箱里的文件，先「用其他应用打开 → 存储到文件」，再回来选</p>
         <input type="file" id="fileInput" multiple hidden />
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
@@ -73,8 +78,9 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
   <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
-  <script src="/i18n.js"></script>
-  <script src="/ui.js"></script>
-  <script src="/upload.js"></script>
+  <script src="/i18n.js?v=20261207k"></script>
+  <script src="/motion.js?v=20261207k"></script>
+  <script src="/ui.js?v=20261207k"></script>
+  <script src="/upload.js?v=20261207k"></script>
 </body>
 </html>

@@ -28,8 +28,22 @@ const rooms = new Map();
 
 const roomDir = (id) => path.join(STORE_ROOT, id);
 
+// multipart 的文件名字段常被按 latin1 解码，中文会变成 ã... 这类乱码；尽量还原
+function decodeName(value) {
+  let text = String(value || '');
+  if (/[\u00c0-\u00ff]/.test(text)) {
+    try {
+      const fixed = Buffer.from(text, 'latin1').toString('utf8');
+      if (!fixed.includes('\uFFFD') && /[^\x00-\x7F]/.test(fixed)) text = fixed;
+    } catch (_) {
+      // 转换失败时保留原字符串
+    }
+  }
+  return text;
+}
+
 function safeName(original) {
-  const base = String(original || 'file').split(/[\\/]/).pop();
+  const base = decodeName(original).split(/[\\/]/).pop();
   const cleaned = base.replace(/[\u0000-\u001f\u007f]/g, '').trim();
   return cleaned.slice(0, 180) || 'file';
 }
@@ -157,6 +171,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
+  defParamCharset: 'utf8', // 让 busboy 直接按 UTF-8 解析文件名字段，避免 Ã... 乱码
   limits: { fileSize: MAX_FILE_BYTES, files: MAX_FILES, fieldSize: 64 * 1024 },
 });
 
