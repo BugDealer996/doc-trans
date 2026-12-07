@@ -11,6 +11,7 @@
   const scene = document.getElementById('introScene');
   const rim = document.getElementById('introRim');
   const body = document.getElementById('introLensBody');
+  const refract = document.getElementById('introLensRefract');
   const lensText = document.getElementById('introLensContent');
   const spectrum = document.getElementById('introSpectrum');
   const copy = document.getElementById('introCopy');
@@ -26,7 +27,7 @@
   const C = 2 * OMEGA * DAMPING;
 
   const lens = window.WBLens && window.WBLens.create
-    ? window.WBLens.create(scene, { refraction: 1.25, collapsedRadius: 68 })
+    ? window.WBLens.create(refract, { refraction: 1.25, collapsedRadius: 68 })
     : null;
 
   let progress = 0;
@@ -47,6 +48,14 @@
   function paint(s) {
     if (!s) return;
     const d = s.radius * 2;
+    // 折射层：与本体同圆，等比缩放不压扁
+    if (refract) {
+      refract.style.width = d.toFixed(1) + 'px';
+      refract.style.height = d.toFixed(1) + 'px';
+      refract.style.left = s.cx.toFixed(1) + 'px';
+      refract.style.top = s.cy.toFixed(1) + 'px';
+      refract.style.transform = 'translate(-50%,-50%)';
+    }
     // 玻璃球本体
     if (body) {
       body.style.width = d.toFixed(1) + 'px';
@@ -65,13 +74,9 @@
       rim.style.top = s.cy.toFixed(1) + 'px';
       rim.style.transform = 'translate(-50%,-50%)';
     }
-    // 球内文字：只在球面覆盖屏幕的中段出现（参考视频 3.5-4.5s），收拢成小球后消失
-    if (lensText) {
-      const magnify = 1 + Math.min(1, 1 - progress) * 0.16;
-      lensText.style.transform = 'translate(-50%,-50%) scale(' + magnify.toFixed(3) + ')';
-      const win = Math.min(Math.max(0, (progress - 0.2) / 0.22), Math.max(0, (0.88 - progress) / 0.2));
-      lensText.style.opacity = Math.min(1, win).toFixed(3);
-    }
+    // 文案交接：开场标语在大球面覆盖时淡出，收拢后由新标语接替，
+    // 二者不会同时出现（参考视频 3.5s → 4.5s 的交换）。
+    if (lensText) lensText.style.opacity = '0';
     // 底部彩虹带在浮起图片出现后浮现（参考视频 8s 后）
     if (spectrum) {
       const t = floatersStarted ? Math.min(1, (performance.now() - floaterAt) / 900) : 0;
@@ -87,9 +92,11 @@
       copy.style.color = 'rgb(' + c + ',' + c + ',' + Math.min(255, 68 + 150 * g) + ')';
     }
     if (meet) {
-      const show = Math.max(0, Math.min(1, (progress - 0.82) / 0.18));
+      // 大球面覆盖屏幕时标语已在球内（会被球面真实折射放大），
+      // 透镜收拢后自然落到小球下方
+      const show = Math.max(0, Math.min(1, (progress - 0.46) / 0.24));
       meet.style.opacity = show.toFixed(3);
-      meet.style.transform = 'translateY(' + ((1 - show) * 12).toFixed(1) + 'px)';
+      meet.style.transform = 'translateY(' + ((1 - show) * 10).toFixed(1) + 'px)';
     }
     if (enter) enter.style.opacity = Math.max(0, 1 - progress * 5).toFixed(3);
   }
@@ -111,19 +118,25 @@
       floaters.appendChild(el);
       // 参考：从中心小球口涌出，向上收拢成顶部一簇，而不是水平铺开
       const spread = (i / imgs.length - 0.5) * 2;
-      const drift = spread * rect.width * (0.16 + Math.random() * 0.22);
-      const rise = rect.height * (0.42 + Math.random() * 0.2);
+      // 横向铺开更宽，形成参考里的顶部云团而不是一条竖线
+      const drift = spread * rect.width * (0.3 + Math.random() * 0.16);
+      const rise = rect.height * (0.24 + Math.random() * 0.12);
+      // 真实浮力：初速快、逐渐减速；上浮中轻微摆动；到顶部后悬停再淡出
+      const sway = (12 + Math.random() * 18) * (Math.random() < 0.5 ? -1 : 1);
+      const swayBack = -sway * 0.45;
       el.animate([
-        { transform: 'translate(-50%,-50%) translate(0,0) scale(.32)', opacity: 0 },
-        { opacity: 1, offset: 0.08 },
-        { transform: 'translate(-50%,-50%) translate(' + drift.toFixed(1) + 'px,' + (-rise).toFixed(1) + 'px) scale(1)', opacity: 0.98, offset: 0.62 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 1.1).toFixed(1) + 'px,' + (-rise * 1.02).toFixed(1) + 'px) scale(.92)', opacity: 0.9, offset: 0.86 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 1.16).toFixed(1) + 'px,' + (-rise * 1.1).toFixed(1) + 'px) scale(.6)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) translate(0,0) scale(.32)', opacity: 0, offset: 0 },
+        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.12).toFixed(1) + 'px,' + (-rise * 0.1).toFixed(1) + 'px) scale(.62)', opacity: .95, offset: 0.1 },
+        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.5 + sway).toFixed(1) + 'px,' + (-rise * 0.52).toFixed(1) + 'px) scale(.94)', opacity: 1, offset: 0.34 },
+        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.82 + swayBack).toFixed(1) + 'px,' + (-rise * 0.84).toFixed(1) + 'px) scale(1)', opacity: 1, offset: 0.6 },
+        { transform: 'translate(-50%,-50%) translate(' + drift.toFixed(1) + 'px,' + (-rise).toFixed(1) + 'px) scale(1)', opacity: .96, offset: 0.82 },
+        { transform: 'translate(-50%,-50%) translate(' + (drift * 1.02).toFixed(1) + 'px,' + (-rise * 1.03).toFixed(1) + 'px) scale(.94)', opacity: 0 },
       ], {
-        duration: 6800 + i * 190,
-        delay: i * 150,
+        duration: 7200 + i * 210,
+        delay: i * 165,
         iterations: Infinity,
-        easing: 'cubic-bezier(.22,.9,.24,1)',
+        // 先快后慢，模拟浮力克服重力后的终端速度
+        easing: 'cubic-bezier(.16,.66,.32,1)',
       });
     });
   }

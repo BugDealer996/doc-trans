@@ -233,11 +233,20 @@ body.upload-page {
 .intro-meet span { font-size: 14px; font-weight: 600; color: #2d2d2d; line-height: 1.45; }
 .intro-floaters { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .intro-floater {
-  position: absolute; left: 50%; top: 62%; border-radius: 50%; opacity: 0;
+  position: absolute; left: 50%; top: 40%; border-radius: 50%; opacity: 0;
   background-position: center; background-size: cover; background-repeat: no-repeat;
-  border: 1px solid rgba(255,255,255,.7);
-  box-shadow: inset 0 2px 4px rgba(255,255,255,.9), inset -4px -6px 12px rgba(16,27,51,.24), 0 10px 24px rgba(20,34,66,.16);
+  border: 1px solid rgba(255,255,255,.78);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.86),
+    inset -3px -5px 9px rgba(20,32,55,.12),
+    0 6px 14px rgba(30,50,85,.09);
   will-change: transform, opacity;
+}
+/* 折射层：独立的圆形元素承载 backdrop-filter，保证位移图等比不压扁 */
+.intro-lens-refract {
+  position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none;
+  border-radius: 50%;
+  will-change: width, height, left, top, backdrop-filter;
 }
 /* 透镜本体：白底上的玻璃球靠高光/边缘/阴影显形，内部文字被球面放大 */
 .intro-lens-body {
@@ -248,21 +257,16 @@ body.upload-page {
     radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), rgba(244,249,255,.62) 68%, rgba(206,224,246,.72) 100%);
   border: 1px solid rgba(255,255,255,.92);
   box-shadow:
-    inset 0 4px 9px rgba(255,255,255,1),
-    inset 0 0 0 1px rgba(255,255,255,.55),
-    inset -8px -12px 28px rgba(110,150,205,.18),
-    0 18px 40px rgba(90,125,185,.16),
-    0 5px 14px rgba(90,125,185,.09);
+    inset 0 3px 7px rgba(255,255,255,.9),
+    inset 0 0 0 1px rgba(255,255,255,.45),
+    inset -6px -8px 18px rgba(120,150,200,.09),
+    0 12px 26px rgba(110,140,180,.09),
+    0 3px 8px rgba(110,140,180,.05);
   will-change: width, height, left, top;
 }
 /* 球内文字：随透镜放大、带轻微色散，模拟被球面折射 */
 .intro-lens-content {
-  position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  width: 100%; white-space: nowrap;
-  font-size: 21px; font-weight: 700; color: #31313a; letter-spacing: -.4px; text-align: center;
-  text-shadow: -1.6px 0 rgba(0,110,255,.48), 1.6px 0 rgba(255,60,40,.42);
-  will-change: transform, opacity;
+  display: none;
 }
 .intro-lens-caustic {
   position: absolute; left: 8%; right: 8%; bottom: 3%; height: 22%; border-radius: 50%;
@@ -288,15 +292,15 @@ body.upload-page {
 }
 /* 收拢完成后屏幕底部的彩虹色散带 */
 .intro-spectrum {
-  position: absolute; left: -12%; right: -12%; bottom: -6%; height: 22%; z-index: 3; pointer-events: none;
+  position: absolute; left: -30%; right: -30%; bottom: -22%; height: 34%; z-index: 3; pointer-events: none;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: conic-gradient(from 200deg at 50% 120%,
-    rgba(255,90,70,.55), rgba(255,180,60,.55) 14%, rgba(120,230,160,.5) 30%,
-    rgba(70,160,255,.6) 46%, rgba(150,90,255,.55) 62%, rgba(255,90,180,.5) 78%, rgba(255,90,70,.55));
-  filter: blur(20px);
+  background: conic-gradient(from 190deg at 50% 125%,
+    rgba(255,90,70,.34), rgba(255,180,60,.32) 14%, rgba(120,230,160,.3) 30%,
+    rgba(70,160,255,.36) 46%, rgba(150,90,255,.32) 62%, rgba(255,90,180,.3) 78%, rgba(255,90,70,.34));
+  filter: blur(38px);
   opacity: 0;
-  -webkit-mask: radial-gradient(ellipse 76% 100% at 50% 100%, #000 40%, transparent 100%);
-  mask: radial-gradient(ellipse 76% 100% at 50% 100%, #000 40%, transparent 100%);
+  -webkit-mask: radial-gradient(ellipse 62% 100% at 50% 100%, #000 26%, transparent 92%);
+  mask: radial-gradient(ellipse 62% 100% at 50% 100%, #000 26%, transparent 92%);
 }
 .intro-enter {
   position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 5;
