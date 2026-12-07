@@ -37,7 +37,10 @@
     'vec3 glassLayer(vec3 base, vec2 fc, vec2 uv, vec4 panel){',
     '  vec2 p = fc - panel.xy;',
     '  float d = sdRoundRect(p, panel.zw, uRadius);',
-    '  if(d > 0.0) return base;',
+    '  if(d > 0.0){',
+    '    float sh = (1.0 - smoothstep(0.0, 22.0, d)) * 0.05;',
+    '    return base * (1.0 - sh);',
+    '  }',
 
     '  float e = 1.5;',
     '  vec2 n = normalize(vec2(',
@@ -52,7 +55,7 @@
     '  col.r = texture2D(iBg, suv + n * dis / iRes).r;',
     '  col.g = texture2D(iBg, suv).g;',
     '  col.b = texture2D(iBg, suv - n * dis / iRes).b;',
-    '  col = mix(col, vec3(1.0), 0.10);',
+    '  col = mix(col, vec3(1.0), 0.42);',
     // 极细的白色边缘高光，让玻璃卡在浅色背景上自然显形（无描边、无脏点）
     '  float rim = smoothstep(-3.0, 0.0, d) * (1.0 - smoothstep(0.0, 2.0, d));',
     '  col = mix(col, vec3(1.0), rim * 0.55);',
