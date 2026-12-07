@@ -21,8 +21,13 @@
 
     <main>
       <div class="window" id="streamPanel">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_title">Feed 工作台</span>
+          <span class="win-badge" data-i18n="win_badge">LIVE</span>
+        </div>
         <div class="win-body">
           <section class="pane pane-qr">
+            <span class="field-label" data-i18n="qr_hint">仅此设备有效 · 关闭页面即销毁</span>
             <div class="qr-stage"><img id="qrImg" alt="QR code" /></div>
             <p class="live" id="liveText" data-i18n="live_creating">生成房间中</p>
           </section>
