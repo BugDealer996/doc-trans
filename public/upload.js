@@ -27,10 +27,12 @@
   const bubbles = window.WBBubbles
     ? window.WBBubbles.create(field, {
         originEl: $('uploadCore'),
+        refractCanvas: $('refractCanvas'),
         minSize: 18,
         maxSize: 62,
         max: 70,
         top: 8,
+        yShift: 96,
         clusterTop: true,
       })
     : null;
