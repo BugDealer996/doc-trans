@@ -122,7 +122,7 @@
       const collapsed = options.collapsedRadius || 68;
       const radius = expanded + (collapsed - expanded) * p;
       const ex = W / 2;
-      const ey = H + expanded - 210;
+      const ey = H + expanded * 0.58;
       const ccx = W / 2;
       const ccy = H / 2 - 92;
       return {

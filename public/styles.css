@@ -254,14 +254,15 @@ body.upload-page {
   border-radius: 50%; overflow: hidden;
   background:
     radial-gradient(ellipse 66% 40% at 44% 8%, rgba(255,255,255,.98), rgba(255,255,255,.06) 76%, rgba(255,255,255,0) 90%),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), rgba(244,249,255,.62) 68%, rgba(206,224,246,.72) 100%);
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.28), rgba(222,238,255,.46) 58%, rgba(160,196,236,.72) 100%);
   border: 1px solid rgba(255,255,255,.92);
   box-shadow:
     inset 0 3px 7px rgba(255,255,255,.9),
-    inset 0 0 0 1px rgba(255,255,255,.45),
-    inset -6px -8px 18px rgba(120,150,200,.09),
-    0 12px 26px rgba(110,140,180,.09),
-    0 3px 8px rgba(110,140,180,.05);
+    inset 0 0 0 1px rgba(255,255,255,.5),
+    inset 0 0 26px rgba(120,170,230,.14),
+    inset -10px -14px 34px rgba(96,140,200,.16),
+    0 18px 40px rgba(96,140,190,.14),
+    0 3px 8px rgba(110,140,180,.06);
   will-change: width, height, left, top;
 }
 /* 球内文字：随透镜放大、带轻微色散，模拟被球面折射 */
@@ -323,50 +324,7 @@ body.upload-page {
 .upload-page .stage-intro .source-hint { transform: translate(-50%,26px); }
 .upload-page .stage-ready .source-hint { transform: translateX(-50%); }
 
-/* 开场玻璃穹顶：文案悬在球上方，球体从屏幕底边缓慢升起 */
-.intro-stage { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
-.intro-copy {
-  position: absolute; left: 50%; top: 41%; width: 78%;
-  transform: translate(-50%,-50%); text-align: center;
-  font-size: 22px; font-weight: 760; line-height: 1.35; letter-spacing: -.02em;
-  color: #1f2430; white-space: pre-line;
-  opacity: 0; transition: opacity .6s var(--ease), transform .8s var(--ease);
-}
-.stage-intro .intro-copy { opacity: 1; transform: translate(-50%,-50%); }
-.stage-ready .intro-copy { opacity: 0; transform: translate(-50%,-78px); }
-.intro-dome {
-  position: absolute; left: 50%; bottom: -22%;
-  width: min(112vw, 480px); aspect-ratio: 1 / 1;
-  transform: translateX(-50%) scale(.96); border-radius: 50%;
-  border: 1px solid rgba(190,205,230,.42);
-  background:
-    radial-gradient(circle at 46% 6%, rgba(255,255,255,.99) 0%, rgba(250,252,255,.94) 28%, rgba(232,239,250,.84) 52%, rgba(203,216,235,.58) 72%, rgba(255,255,255,.06) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%); backdrop-filter: blur(18px) saturate(125%);
-  box-shadow:
-    0 -18px 60px rgba(90,115,155,.11),
-    inset 0 10px 26px rgba(255,255,255,.98),
-    inset -24px -34px 60px rgba(90,115,155,.16);
-  opacity: 0; transition: opacity .8s var(--ease), transform 1.1s var(--ease);
-  animation: domeBreathe 5.2s ease-in-out infinite;
-}
-.stage-intro .intro-dome { opacity: 1; transform: translateX(-50%) scale(1); }
-.stage-ready .intro-dome { opacity: 0; transform: translateX(-50%) scale(1.18); }
-.intro-dome-rim {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 200deg at 50% 50%,
-    rgba(255,255,255,.95), rgba(147,197,253,.22) 22%, rgba(255,255,255,.10) 45%,
-    rgba(96,165,250,.26) 68%, rgba(255,255,255,.18) 82%, rgba(255,255,255,.96));
-  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 72%, #000 88%, #000 100%);
-  mask: radial-gradient(circle at 50% 50%, transparent 72%, #000 88%, #000 100%);
-  opacity: .82;
-}
-.intro-dome-sheen {
-  position: absolute; left: 17%; top: 5%; width: 54%; height: 27%;
-  border-radius: 50%; transform: rotate(-11deg);
-  background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,0));
-  filter: blur(2px);
-}
-@keyframes domeBreathe { 0%,100% { margin-bottom: 0; } 50% { margin-bottom: 8px; } }
+/* 旧白馒头开场样式已移除：手机端与首页统一使用真折射玻璃透镜开场 */
 
 .swipe-cue {
   position: absolute; left: 50%; bottom: 7%; z-index: 4;

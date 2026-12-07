@@ -8,6 +8,9 @@
 (function () {
   const intro = document.getElementById('intro');
   if (!intro) return;
+  // 手机上传页用手动模式：上划收拢后由外部决定何时进入，不自动跳过。
+  const options = window.WBIntroOptions || {};
+  const manual = options.manual === true;
   const scene = document.getElementById('introScene');
   const rim = document.getElementById('introRim');
   const body = document.getElementById('introLensBody');
@@ -63,8 +66,8 @@
       body.style.left = s.cx.toFixed(1) + 'px';
       body.style.top = s.cy.toFixed(1) + 'px';
       body.style.transform = 'translate(-50%,-50%)';
-      // 收拢后才显出球体，展开时只留自然弧线
-      body.style.opacity = Math.min(1, Math.max(0, (progress - 0.28) / 0.5)).toFixed(3);
+      // 展开态也要显出淡淡的大玻璃穹顶，收拢后逐渐变实
+      body.style.opacity = (0.55 + 0.45 * Math.min(1, Math.max(0, (progress - 0.1) / 0.6))).toFixed(3);
     }
     // 透镜边缘：左侧蓝、右侧红的多色散环
     if (rim) {
@@ -150,6 +153,8 @@
       intro.classList.add('gone');
       if (lens) lens.setEnabled(false);
       cancelAnimationFrame(raf);
+      if (typeof options.onEnter === 'function') options.onEnter();
+      window.dispatchEvent(new CustomEvent('wabi:enter'));
     }, 850);
   }
 
@@ -172,8 +177,11 @@
 
     if (progress > 0.985 && !settledAt) settledAt = now;
     if (settledAt && now - settledAt > 1500) spawnFloaters();
-    // 参考视频：透镜收拢并停留后自动完成进入
-    if (settledAt && !completed && !leaving && now - settledAt > 4600) {
+    if (manual && settledAt && !completed && !leaving && now - settledAt > 700) {
+      // 手机端：透镜收拢到中央稍作停留即完成进入，随后由 wabi:enter 切到上传界面
+      completed = true;
+      leave();
+    } else if (!manual && settledAt && !completed && !leaving && now - settledAt > 4600) {
       completed = true;
       leave();
     }
@@ -230,6 +238,13 @@
   }, { passive: true });
 
   if (enter) enter.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
+
+  // 供上传页手动驱动：上划收拢由外部手势进度推进，进入由 leave() 完成
+  window.WBIntro = {
+    leave: leave,
+    setTarget: setTarget,
+    isManual: manual,
+  };
 
   raf = requestAnimationFrame(frame);
 })();

@@ -48,10 +48,10 @@
 
   let swipeAt = 0;
   let touchY = null;
-  let swipeStart = null;
   let entered = false;
   const main = $('uploadMain');
   const cue = $('swipeCue');
+  const introApi = window.WBIntro;
   function applySwipeText(progress) {
     const g = Math.max(0, Math.min(1, progress));
     const title = document.querySelector('.drop-zone h1');
@@ -71,27 +71,20 @@
     if (bubbles) bubbles.burst(9, 58);
     setTimeout(() => applySwipeText(0), 420);
   }
-  cue.addEventListener('click', enterStage);
-  main.addEventListener('touchstart', (event) => {
-    touchY = event.touches[0] && event.touches[0].clientY;
-    swipeStart = touchY;
-  }, { passive: true });
+  // 透镜收拢动画完成后由 intro 派发，统一在这里切到上传界面
+  window.addEventListener('wabi:enter', enterStage);
+  // 点击引导：直接让透镜收拢，收拢完成再进入，保证过渡一致
+  cue.addEventListener('click', () => { if (introApi) introApi.leave(); else enterStage(); });
   main.addEventListener('touchmove', (event) => {
     const y = event.touches[0] && event.touches[0].clientY;
-    if (!entered && swipeStart !== null) applySwipeText((swipeStart - y) / 150);
-    if (touchY !== null && y < touchY - 24) enterStage();
     if (entered && Date.now() - swipeAt > 180) {
       swipeAt = Date.now();
       if (bubbles) bubbles.burst(3, 44);
     }
     touchY = y;
   }, { passive: true });
-  main.addEventListener('touchend', () => {
-    touchY = null;
-    if (!entered) { swipeStart = null; applySwipeText(0); }
-  }, { passive: true });
+  main.addEventListener('touchend', () => { touchY = null; }, { passive: true });
   main.addEventListener('wheel', (event) => {
-    if (event.deltaY < -10) enterStage();
     if (entered && Date.now() - swipeAt > 180) {
       swipeAt = Date.now();
       if (bubbles) bubbles.burst(3, 44);

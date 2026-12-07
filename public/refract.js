@@ -62,11 +62,15 @@
     '  }',
     // 轻菲涅尔 + 定向高光，保留玻璃厚度但不过度发白
     '  float fres = pow(1.0 - nz, 3.0);',
-    '  col = mix(col, vec3(0.90, 0.94, 1.0), fres * 0.18);',
+    '  col = mix(col, vec3(0.94, 0.97, 1.0), fres * 0.07);',
     '  vec3 N = vec3(p, nz);',
     '  vec3 L = normalize(vec3(-0.42 + sin(uSeed) * 0.04, 0.56, 0.72));',
     '  float spec = pow(max(0.0, dot(N, L)), 38.0);',
     '  col += vec3(spec * 0.45);',
+    // 提亮 + 提饱和，避免叠在白底上发灰：把灰度往亮端推，并放大与灰度的差
+    '  float lum = dot(col, vec3(0.299, 0.587, 0.114));',
+    '  col = mix(vec3(lum), col, 1.18);',
+    '  col = clamp(col * 1.06 + 0.02, 0.0, 1.0);',
     '  float aa = smoothstep(1.0, 0.982, r2);',
     '  gl_FragColor = vec4(col, uOpacity * aa);',
     '}',

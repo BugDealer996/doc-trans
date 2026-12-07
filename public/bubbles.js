@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '20261208p';
+  const VERSION = '20261208u';
   const SHARECODE = 'B62JPKXKBW';
   // 12 / 13 / 14 / 22 已移除；27-45 是后来追加的 19 张素材（含本次 14 张）。
   const INDICES = [
