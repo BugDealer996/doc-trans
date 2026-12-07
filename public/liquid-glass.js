@@ -174,14 +174,14 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
-      // 蓝粉散射光晕：收拢期增强，极淡雾状（参考是轻微渗透而非大色块）
-      const glow = Math.max(0, Math.min(1, (p - 0.45) * 2.0));
+      // 蓝粉散射光晕：开场就存在（球从底部升起时靠折射光晕才看得见），收拢期增强
+      const glow = 0.55 + 0.45 * Math.max(0, Math.min(1, p));
       if (glow > 0) {
         const blobs = [
-          [0.14, 0.42, 0.44, 'rgba(120,205,255,0.07)'],
-          [0.87, 0.56, 0.42, 'rgba(255,168,205,0.065)'],
-          [0.50, 0.78, 0.48, 'rgba(150,205,255,0.055)'],
-          [0.78, 0.24, 0.34, 'rgba(190,170,255,0.05)'],
+          [0.14, 0.42, 0.44, 'rgba(120,205,255,0.30)'],
+          [0.87, 0.56, 0.42, 'rgba(255,168,205,0.28)'],
+          [0.50, 0.78, 0.48, 'rgba(150,205,255,0.26)'],
+          [0.78, 0.24, 0.34, 'rgba(190,170,255,0.24)'],
         ];
         blobs.forEach(([bx, by, br, col]) => {
           const x = bx * w, y = by * h, r = br * w;
@@ -200,10 +200,8 @@
       // 开场标语：上划早段显示，被球面折射放大
       const copyA = Math.max(0, 1 - p * 2.4);
       if (copyA > 0.01) {
-        const g = Math.min(1, p / 0.55);
-        const cc = Math.round(31 + 150 * g);
         ctx.globalAlpha = copyA;
-        ctx.fillStyle = 'rgb(' + cc + ',' + cc + ',' + Math.min(255, 68 + 150 * g) + ')';
+        ctx.fillStyle = '#1f2a44';
         const fs = 21 * s;
         ctx.font = '700 ' + fs + 'px ' + font;
         const lines = (opts && opts.copyLines) || ['一个全新的', '文件传输方式。'];
