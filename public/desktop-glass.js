@@ -124,8 +124,13 @@
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
     let W = 0, H = 0, DPR = 1, raf = 0;
-    const raw = (opts && opts.panels) || (opts && opts.panel ? [opts.panel] : []);
-    const panels = (Array.isArray(raw) ? raw : []).slice(0, MAX_PANELS);
+    const follow = !!(opts && opts.follow);
+    const panelSource = opts && typeof opts.panels === 'function' ? opts.panels : null;
+    const staticRaw = panelSource ? null : ((opts && opts.panels) || (opts && opts.panel ? [opts.panel] : []));
+    function currentPanels() {
+      const raw = panelSource ? panelSource() : staticRaw;
+      return (Array.isArray(raw) ? raw : []).slice(0, MAX_PANELS);
+    }
     const packed = new Float32Array(MAX_PANELS * 4);
 
     function resize() {
@@ -142,20 +147,36 @@
 
     // 纯色背景：不给玻璃塞光斑/点阵，避免折射后变成脏点
     function drawScene() {
-      ctx.fillStyle = '#f7f9ff';
-      ctx.fillRect(0, 0, scene.width, scene.height);
+      const src = opts && opts.sourceCanvas;
+      if (src) {
+        // 直接取底层 WebGL 场景的对应区域，保证玻璃卡外沿与背景无缝衔接
+        const sr = src.getBoundingClientRect();
+        const cr = canvas.getBoundingClientRect();
+        const sx = (cr.left - sr.left) * DPR, sy = (cr.top - sr.top) * DPR;
+        const sw = Math.max(1, cr.width * DPR), sh = Math.max(1, cr.height * DPR);
+        ctx.clearRect(0, 0, scene.width, scene.height);
+        try { ctx.drawImage(src, sx, sy, sw, sh, 0, 0, scene.width, scene.height); }
+        catch (e) {
+          ctx.fillStyle = (opts && opts.bgColor) || '#ffffff';
+          ctx.fillRect(0, 0, scene.width, scene.height);
+        }
+      } else {
+        ctx.fillStyle = (opts && opts.bgColor) || '#f7f9ff';
+        ctx.fillRect(0, 0, scene.width, scene.height);
+      }
     }
 
     function packPanels() {
       const vh = canvas.clientHeight || window.innerHeight || H / DPR;
+      const cr = canvas.getBoundingClientRect();
       let count = 0;
-      panels.forEach((el) => {
+      currentPanels().forEach((el) => {
         if (!el || count >= MAX_PANELS) return;
         const b = el.getBoundingClientRect();
         if (b.width < 2 || b.height < 2 || b.bottom < -40 || b.top > vh + 40) return;
         const o = count * 4;
-        packed[o] = (b.left + b.width / 2) * DPR;
-        packed[o + 1] = (vh - b.top - b.height / 2) * DPR;
+        packed[o] = (b.left - (follow ? cr.left : 0) + b.width / 2) * DPR;
+        packed[o + 1] = ((follow ? cr.bottom : vh) - b.top - b.height / 2) * DPR;
         packed[o + 2] = Math.max(1, b.width / 2) * DPR;
         packed[o + 3] = Math.max(1, b.height / 2) * DPR;
         count += 1;
@@ -163,8 +184,24 @@
       return count;
     }
 
+    let lastFW = 0, lastFH = 0;
     function render() {
       raf = requestAnimationFrame(render);
+      if (follow) {
+        const primary = currentPanels()[0];
+        const b = primary ? primary.getBoundingClientRect() : null;
+        if (b && b.width > 2 && b.height > 2) {
+          canvas.style.left = b.left + 'px';
+          canvas.style.top = b.top + 'px';
+          canvas.style.width = b.width + 'px';
+          canvas.style.height = b.height + 'px';
+          if (Math.abs(b.width - lastFW) > 1 || Math.abs(b.height - lastFH) > 1) {
+            lastFW = b.width; lastFH = b.height; resize();
+          }
+        } else {
+          canvas.style.width = '0px'; canvas.style.height = '0px';
+        }
+      }
       if (!W || !H) resize();
       drawScene();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -176,9 +213,9 @@
       gl.uniform1i(U.iBg, 0);
       gl.uniform4fv(U['uPanels[0]'], packed);
       gl.uniform1i(U.uPanelCount, count);
-      gl.uniform1f(U.uRadius, 22 * DPR);
-      gl.uniform1f(U.uRefract, 0.30);
-      gl.uniform1f(U.uAberr, 0.02);
+      gl.uniform1f(U.uRadius, ((opts && opts.radius) || 22) * DPR);
+      gl.uniform1f(U.uRefract, (opts && opts.refract) != null ? opts.refract : 0.30);
+      gl.uniform1f(U.uAberr, (opts && opts.aberr) != null ? opts.aberr : 0.02);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 

@@ -27,78 +27,106 @@
     'uniform vec2 uCenter;',      // 球心（gl_FragCoord 坐标，y 向上）
     'uniform float uRadius;',     // 球半径（像素）
     'uniform float uProgress;',   // 0 起始 → 1 收拢
-    'uniform float uRefract;',    // 球面折射强度（0~1）
-    'uniform float uAberr;',      // 色散强度
+    'uniform float uRefract;',    // 折射深度系数
+    'uniform float uAberr;',      // 色散强度（折射率分离）
     'uniform float uTime;',
+    'uniform float uPlain;',      // 1=上传页静态球：球外强制纯白
     'const float PI = 3.14159265359;',
 
-    // 球面法线方向的薄膜干涉色：随角度与半径产生连续彩环
+    // 薄膜干涉色：随角度与半径产生连续彩环（保留少量作装饰性色散）
     'vec3 film(float ang, float r){',
     '  float h = ang / (2.0*PI) + r * 1.6;',
     '  vec3 c = 0.5 + 0.5 * cos(2.0*PI * (h + vec3(0.0, 0.33, 0.67)));',
     '  return c;',
     '}',
 
+    // 物理折射：相机射线在球面入射、穿过玻璃球、再从背面出射。
+    // 两次都按 Snell 定律求折射方向（背面含全反射兜底），最后按出射角采样背景。
+    // R/G/B 用不同折射率，因此走出三条不同光路 —— 这才是真实的色散。
+    'vec3 throughSphere(vec2 dir, float rz, float ior){',
+    '  vec3 P = vec3(dir, rz);',                 // 单位球上的入射点，法线即 P
+    '  vec3 I = vec3(0.0, 0.0, -1.0);',          // 相机射线
+    '  vec3 Tin = refract(I, P, 1.0 / ior);',    // 空气 → 玻璃
+    '  float t = -2.0 * dot(P, Tin);',           // 与球背面第二个交点
+    '  vec3 Q = P + t * Tin;',
+    '  vec3 Nout = -normalize(Q);',              // 出射面朝向玻璃内部的法线
+    '  vec3 Tout = refract(Tin, Nout, ior);',    // 玻璃 → 空气
+    '  if(dot(Tout, Tout) < 1e-4) Tout = reflect(Tin, Nout);', // 全反射
+    '  return Tout;',
+    '}',
+
+    'vec2 refractUV(vec2 dir, float rz, float r, float ior){',
+    '  vec3 T = throughSphere(dir, rz, ior);',
+    '  float depth = uRadius * 0.35 * uRefract / 0.40;',
+    '  vec2 uv = gl_FragCoord.xy / iRes + T.xy / max(-T.z, 0.25) * depth / iRes;',
+    '  return uv;',
+    '}',
+
     'void main(){',
     '  vec2 fc = gl_FragCoord.xy;',
-    '  vec2 uv = fc / iRes;',                // y 向上；纹理已 FLIP_Y，故直接对应
+    '  vec2 uv = fc / iRes;',
     '  vec2 c = fc - uCenter;',
     '  float r = length(c) / max(uRadius, 1.0);',
     '  vec3 bg = texture2D(iBg, uv).rgb;',
+    '  vec3 outside = mix(bg, vec3(1.0), uPlain);',
 
-    // 球外：清晰原图
-    '  if(r > 1.0){ gl_FragColor = vec4(bg, 1.0); return; }',
+    // 球外：开场显示原场景；上传页保持纯白，光只从玻璃里透出来
+    '  if(r > 1.0){ gl_FragColor = vec4(outside, 1.0); return; }',
 
-    // 球面法线 z 与圆映射 falloff（越靠边弯折越强）
     '  float rz = sqrt(max(1.0 - r*r, 0.0));',
-    '  float falloff = 1.0 - rz;',
     '  vec2 dir = c / max(length(c), 1e-4);',
-    '  vec2 grad = vec2(dir.x, dir.y);',     // uv 与 fc 同向（已 FLIP）
-
-    // 球面折射位移：向球心方向压缩采样（厚透镜放大）
-    '  float bend = falloff * uRefract * uRadius;',
-    '  vec2 suv = uv - grad * bend / iRes;',
-    // 厚透镜整体放大：以球心为锚向内收缩
-    '  vec2 cuv = uCenter / iRes;',
-    '  float zoom = 1.0 + 0.22 * uProgress;',
-    '  suv = cuv + (suv - cuv) / zoom;',
-
-    // 色散：R/B 沿折射方向反向偏移，G 不偏（避免整体偏色/发黄）
-    '  float dis = falloff * uAberr * uRadius;',
+    '  float iorG = 1.452;',
+    '  float spread = uAberr * 0.9;',
+    '  vec2 suvR = refractUV(dir, rz, r, iorG - spread);',
+    '  vec2 suvG = refractUV(dir, rz, r, iorG);',
+    '  vec2 suvB = refractUV(dir, rz, r, iorG + spread);',
     '  vec3 col;',
-    '  col.r = texture2D(iBg, suv + grad * dis / iRes).r;',
-    '  col.g = texture2D(iBg, suv).g;',
-    '  col.b = texture2D(iBg, suv - grad * dis / iRes).b;',
+    '  col.r = texture2D(iBg, suvR).r;',
+    '  col.g = texture2D(iBg, suvG).g;',
+    '  col.b = texture2D(iBg, suvB).b;',
 
-    // 冷调玻璃体积色（极淡）
-    '  col = mix(col, col*vec3(0.96,0.98,1.02) + vec3(0.01), 0.16);',
+    // 极轻的玻璃体积吸收：中心保持完全通透
+    '  col = mix(col, col * vec3(0.988, 0.994, 1.004), 0.20 + 0.18 * (1.0 - rz));',
 
-    // 顶部青蓝高光弧：上划早中期明显，收拢后减弱
+    // 菲涅尔反射：掠射角反射更强，但只保留很薄的自然亮边
+    '  float F = 0.04 + 0.96 * pow(1.0 - rz, 5.0);',
+    '  vec3 N = vec3(dir, rz);',
+    '  vec3 sky = vec3(1.0);',
+    '  col = mix(col, sky, F * 0.26);',
+
+    // 自然光影：主光从上方打下，球面顶端形成一枚柔和高光；
+    // 底部不画阴影，改成光线从下方透进玻璃的淡亮心。
+    '  vec3 L = normalize(vec3(0.08 * sin(uTime * 0.35), 0.85 + 0.05 * cos(uTime * 0.27), 0.55));',
+    '  float hl = max(dot(reflect(-L, N), vec3(0.0, 0.0, 1.0)), 0.0);',
+    '  col += vec3(1.0) * pow(hl, 80.0) * 0.55;',
+    '  col += vec3(1.0) * pow(hl, 16.0) * 0.03;',
+    // 只在右下留一道很淡的接触阴影，与开场那颗球的光影一致
+    '  float ao = smoothstep(0.40, 1.0, r) * smoothstep(-0.2, 0.9, -dir.y + dir.x * 0.5);',
+    '  col *= 1.0 - ao * 0.055;',
+    '  float bottomLight = smoothstep(0.15, 0.95, -dir.y) * (1.0 - smoothstep(0.30, 0.98, r));',
+    '  col += vec3(1.0) * bottomLight * 0.045;',
+
+    // 开场保留少量 Wabi 风格色散弧；上传页静态球完全关闭装饰，只留自然光影
+    '  float deco = 1.0 - uPlain;',
     '  float topArc = smoothstep(0.15, 0.95, -dir.y) * pow(1.0 - rz, 0.55);',
     '  float arcWin = smoothstep(0.05, 0.3, uProgress) * (1.0 - smoothstep(0.55, 0.85, uProgress));',
-    '  col += vec3(0.36, 0.82, 1.0) * topArc * arcWin * 0.55;',
+    '  col += vec3(0.36, 0.82, 1.0) * topArc * arcWin * 0.45 * deco;',
 
-    // 下半圈薄膜彩虹色散：收拢期增强，像 Wabi 收拢时爆出的彩环
     '  float bottom = smoothstep(-0.1, 0.9, dir.y);',
     '  float rimBand = smoothstep(0.62, 0.98, r) * (1.0 - smoothstep(0.985, 1.0, r));',
     '  float dispWin = smoothstep(0.45, 0.8, uProgress);',
     '  vec3 rainbow = film(atan(c.y, c.x), r);',
-    '  col += rainbow * rimBand * bottom * dispWin * 0.50;',
-    // 球内下方倒影彩带
+    '  col += rainbow * rimBand * bottom * dispWin * 0.36 * deco;',
     '  float innerBand = smoothstep(0.35, 0.85, r) * (1.0 - smoothstep(0.85, 0.98, r)) * bottom;',
-    '  col += rainbow * innerBand * dispWin * 0.15;',
+    '  col += rainbow * innerBand * dispWin * 0.10 * deco;',
 
-    // 菲涅尔边缘高光
-    '  float fres = pow(1.0 - rz, 3.0);',
-    '  col += vec3(0.88, 0.93, 1.0) * fres * 0.22;',
-
-    // 内圈暗边（玻璃厚度）—— 收拢的小球要极淡，避免塑料描边感
-    '  float edgeDark = mix(1.0, 0.82, 1.0 - smoothstep(0.0, 0.35, uProgress));',
-    '  col *= mix(edgeDark, 1.0, smoothstep(1.0, 0.80, r));',
+    // 玻璃厚度造成的极淡内圈暗边
+    '  float edgeDark = mix(1.0, mix(0.90, 1.0, uPlain), 1.0 - smoothstep(0.0, 0.35, uProgress));',
+    '  col *= mix(edgeDark, 1.0, smoothstep(1.0, 0.78, r));',
 
     // 边缘抗锯齿
     '  float aa = smoothstep(1.0, 0.982, r);',
-    '  col = mix(bg, col, aa);',
+    '  col = mix(outside, col, aa);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}',
   ].join('\n');
@@ -117,7 +145,12 @@
 
   function create(canvas, opts) {
     if (!canvas) return null;
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false })
+    const plain = !!(opts && opts.plain);   // 静态球：球外强制纯白
+    const noText = !!(opts && opts.noText); // 上传阶段：保留环境光晕但不画开场文案
+    const gl = canvas.getContext('webgl', {
+      alpha: false, antialias: false, premultipliedAlpha: false,
+      preserveDrawingBuffer: !!(opts && opts.preserve),
+    })
       || canvas.getContext('experimental-webgl');
     if (!gl) return null;
     const vs = compile(gl, gl.VERTEX_SHADER, VS);
@@ -141,7 +174,7 @@
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['iRes', 'iBg', 'uCenter', 'uRadius', 'uProgress', 'uRefract', 'uAberr', 'uTime'].forEach((k) => {
+    ['iRes', 'iBg', 'uCenter', 'uRadius', 'uProgress', 'uRefract', 'uAberr', 'uTime', 'uPlain'].forEach((k) => {
       U[k] = gl.getUniformLocation(prog, k);
     });
 
@@ -170,7 +203,7 @@
     // 绘制将被折射的背景：纯白 + 蓝粉光晕 + 文案
     function drawScene(p) {
       const w = scene.width, h = scene.height, s = DPR;
-      const plain = !!(opts && opts.plain);   // 上传阶段静态球：不绘制开场文案
+      const t = performance.now() / 1000;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
@@ -178,10 +211,11 @@
       // 蓝粉散射光晕：收拢期增强，极淡雾状（参考是轻微渗透而非大色块）
       const glow = plain ? 0 : Math.max(0, Math.min(1, (p - 0.45) * 2.0));
       if (plain) {
-        // 只给一层极淡的中性渐变，让球面折射有可采样的层次，不加彩色装饰
+        // 静态球：只用极淡的中性渐变作为可折射纹理，不引入彩色装饰。
+        // shader 会把球外强制还原成纯白，所有光影都只从玻璃内部透出来。
         const g = ctx.createLinearGradient(0, 0, 0, h);
         g.addColorStop(0, 'rgba(255,255,255,0)');
-        g.addColorStop(1, 'rgba(235,243,255,0.18)');
+        g.addColorStop(1, 'rgba(240,244,250,0.10)');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       } else if (glow > 0) {
@@ -191,17 +225,21 @@
           [0.50, 0.78, 0.48, 'rgba(150,205,255,0.055)'],
           [0.78, 0.24, 0.34, 'rgba(190,170,255,0.05)'],
         ];
-        blobs.forEach(([bx, by, br, col]) => {
-          const x = bx * w, y = by * h, r = br * w;
+        blobs.forEach(([bx, by, br, col], i) => {
+          // 极慢的环境光漂移，避免光影像贴图一样死板
+          const dx = Math.sin(t * 0.23 + i * 1.7) * 0.025;
+          const dy = Math.cos(t * 0.19 + i * 1.3) * 0.02;
+          const x = (bx + dx) * w, y = (by + dy) * h;
+          const r = br * w * (1 + 0.03 * Math.sin(t * 0.27 + i));
           const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, col.replace(/[\d.]+\)$/, (glow * 0.9) + ')'));
+          g.addColorStop(0, col.replace(/[\d.]+\)$/, (glow * (0.85 + 0.15 * Math.sin(t * 0.4 + i))) + ')'));
           g.addColorStop(1, 'rgba(255,255,255,0)');
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, w, h);
         });
       }
 
-      if (!plain) {
+      if (!plain && !noText) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const font = (opts && opts.fontFamily) || '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif';
@@ -258,9 +296,10 @@
       gl.uniform2f(U.uCenter, cx, cy);
       gl.uniform1f(U.uRadius, radius);
       gl.uniform1f(U.uProgress, p);
-      gl.uniform1f(U.uRefract, 0.38);
-      gl.uniform1f(U.uAberr, 0.028);
+      gl.uniform1f(U.uRefract, plain ? 0.40 : 0.38);
+      gl.uniform1f(U.uAberr, plain ? 0.010 : 0.028);
       gl.uniform1f(U.uTime, (performance.now() / 1000));
+      gl.uniform1f(U.uPlain, plain ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 

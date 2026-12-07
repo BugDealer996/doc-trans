@@ -203,7 +203,8 @@ body.upload-page {
   background: #fff;
   min-height: 100vh;
 }
-.upload-page .page { max-width: 460px; min-height: 100vh; margin: 0 auto; padding: 0 0 40px; background: transparent; box-shadow: none; display: flex; flex-direction: column; }
+.upload-page .page { position: relative; z-index: 1; max-width: 460px; min-height: 100vh; margin: 0 auto; padding: 0 0 40px; background: transparent; box-shadow: none; display: flex; flex-direction: column; }
+.lg-stage-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .upload-page .topbar { display: none; }
 .upload-page .topbar-legacy {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -471,7 +472,7 @@ body.upload-page {
 /* 投放区：虚线玻璃卡 */
 .drop-zone {
   position: relative; z-index: 2;
-  padding: 185px 26px 34px; text-align: center; outline: none; cursor: pointer;
+  padding: 270px 26px 34px; text-align: center; outline: none; cursor: pointer;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -590,12 +591,10 @@ body.upload-page {
 /* 收件夹：投入 + 展开 */
 .folder {
   margin-top: 16px;
-  background: rgba(255,255,255,.42);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255,255,255,.72);
+  background: transparent;
+  border: 0;
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(37,99,235,.05);
+  box-shadow: none;
   overflow: hidden;
 }
 .folder { transform-origin: 50% 40%; will-change: transform; }
@@ -649,10 +648,9 @@ body.upload-page {
 .queue { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
 .queue li {
   position: relative;
-  border: 1px solid rgba(255,255,255,.96); border-radius: 16px; padding: 14px 15px;
-  background: rgba(255,255,255,.74);
-  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 10px 30px rgba(37,99,235,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  border: 0; border-radius: 16px; padding: 14px 15px;
+  background: transparent;
+  box-shadow: none;
   will-change: transform, opacity;
   transition: box-shadow .25s ease;
   touch-action: none;
