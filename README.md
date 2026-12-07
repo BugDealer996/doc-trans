@@ -22,11 +22,22 @@ npm start
 
 服务监听 `PORT` 环境变量指定的端口，默认 3000，绑定 `0.0.0.0`。
 
+## 在 GitHub Codespaces 上运行
+
+无需本地环境，直接用 GitHub 提供的云端容器运行：
+
+1. 打开仓库 `https://github.com/BugDealer996/doc-trans`，点击绿色的 **Code** 按钮 → **Codespaces** → **Create codespace on main**。
+2. 容器创建时会自动 `npm install`，并自动启动服务（见 `.devcontainer/`）。
+3. 启动完成后，在 **Ports** 面板找到端口 3000，右键将可见性设为 **Public**（配置里已默认 public），点击转发地址旁的地球图标即可在浏览器打开。
+4. 页面生成的二维码可直接用手机扫描上传——端口已设为 public，手机无需登录 GitHub 也能访问。
+
+> Codespaces 有免费额度与自动闲置关闭机制，适合演示和临时使用；长时间对外服务请使用正式部署。
+
 ## 技术栈
 
 - Node.js 18+ / Express 5
 - multer（磁盘流式存储）
-- qrcode（服务端生成蓝色 SVG 二维码）
+- qrcode（服务端生成 SVG 二维码）
 - 原生 HTML / CSS / JavaScript，无前端构建步骤
 
 ## 接口
