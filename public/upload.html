@@ -2,71 +2,86 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>丢文件进来 · 投喂</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Feed · 上传文件</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208f&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=20261208f&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img class="logo" src="/favicon.svg" alt="" />
-        <span data-i18n="brand">投喂</span>
+        <img class="logo" src="/favicon.svg?v=20261208f&sharecode=B62JPKXKBW" alt="" />
+        <span data-i18n="brand">Feed</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
 
-    <main id="uploadMain">
-      <section class="panel upload-panel" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
-        <span class="label" data-i18n="send_kicker">SEND A FILE</span>
-        <h1 data-i18n="upload_title">把文件丢进来</h1>
-        <p class="caption" id="sendLede" data-i18n="send_lede">传到房间 ···· ····</p>
+    <main id="uploadMain" class="stage-intro">
+      <!-- 玻璃气泡场：上划不断冒出新的玻璃文件 -->
+      <div class="bubble-field" id="bubbleField" aria-hidden="true"></div>
 
+      <section class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
         <div class="uploader" id="uploadCore">
           <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="ring-track" cx="50" cy="50" r="44" />
             <circle class="ring-value" id="ringProgress" cx="50" cy="50" r="44" />
           </svg>
           <div class="uploader-face">
-            <svg class="plus-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 16v16M16 24h16"/></svg>
+            <svg class="arrow-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15v18M15 24h18"/></svg>
             <svg class="check-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 25l6 6 11-13"/></svg>
           </div>
         </div>
-
-        <p class="caption" data-i18n="drop_title">点击选择文件</p>
-        <button class="text-btn accent" id="cameraBtn" type="button" data-i18n="camera">拍照上传</button>
+        <h1 data-i18n="upload_title">把文件丢进来</h1>
+        <p class="swipe-hint" data-i18n="swipe_hint">向上滑，让文件浮起来</p>
         <input type="file" id="fileInput" multiple hidden />
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
 
-      <p class="caption center ledger" data-i18n="ledger">任意格式 · 最大 1 GB · 关页即消失</p>
-      <div class="send-bar" id="sendBar" hidden>
-        <button class="send-btn" id="sendBtn" type="button">
-          <span data-i18n="send">发送</span><span id="sendCount"></span>
+      <!-- 收件夹：文件投入后数字 +1，点开才展开 -->
+      <section class="folder" id="folder" hidden>
+        <button class="folder-head" id="folderHead" type="button" aria-expanded="false">
+          <svg class="folder-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M6 13a3 3 0 0 1 3-3h10l4 5h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="currentColor" opacity=".14"/>
+            <path d="M6 13a3 3 0 0 1 3-3h10l4 5h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="folder-label" data-i18n="folder_label">收件夹</span>
+          <span class="folder-count" id="folderCount">0</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-      </div>
-      <ul class="queue" id="queue"></ul>
+        <div class="folder-body" id="folderBody" hidden>
+          <div class="send-bar" id="sendBar" hidden>
+            <button class="send-btn" id="sendBtn" type="button">
+              <span data-i18n="send">发送</span><span id="sendCount"></span>
+            </button>
+          </div>
+          <ul class="queue" id="queue"></ul>
+        </div>
+      </section>
+
+      <!-- 底部引导：向上滑动使用 -->
+      <button class="swipe-cue" id="swipeCue" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="swipe_use">向上滑动使用</span>
+      </button>
+
+      <p class="source-hint" id="sourceHint" data-i18n="source_hint">微信 / 邮箱里的文件，先存到「文件」App，再点圆圈选「选取文件」</p>
     </main>
 
     <section class="expired" id="expired" hidden>
-      <span class="label">GONE</span>
       <h1 data-i18n="expired_title">房间已经消失了</h1>
       <p class="caption" data-i18n="expired_text">对方可能关上了网页。请重新打开并扫新的二维码。</p>
     </section>
-
-    <footer class="footer">
-      <span data-i18n="footer_left">投喂 · 临时文件中转</span>
-      <span data-i18n="footer_right">免费 · 无需登录 · 不留存</span>
-    </footer>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-  <script src="/i18n.js"></script>
-  <script src="/ui.js"></script>
-  <script src="/upload.js"></script>
+  <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
+  <script src="/i18n.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/bubbles.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/upload.js?v=20261208f&sharecode=B62JPKXKBW"></script>
 </body>
 </html>

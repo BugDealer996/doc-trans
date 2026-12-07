@@ -28,8 +28,22 @@ const rooms = new Map();
 
 const roomDir = (id) => path.join(STORE_ROOT, id);
 
+// multipart 的文件名字段常被按 latin1 解码，中文会变成 ã... 这类乱码；尽量还原
+function decodeName(value) {
+  let text = String(value || '');
+  if (/[\u00c0-\u00ff]/.test(text)) {
+    try {
+      const fixed = Buffer.from(text, 'latin1').toString('utf8');
+      if (!fixed.includes('\uFFFD') && /[^\x00-\x7F]/.test(fixed)) text = fixed;
+    } catch (_) {
+      // 转换失败时保留原字符串
+    }
+  }
+  return text;
+}
+
 function safeName(original) {
-  const base = String(original || 'file').split(/[\\/]/).pop();
+  const base = decodeName(original).split(/[\\/]/).pop();
   const cleaned = base.replace(/[\u0000-\u001f\u007f]/g, '').trim();
   return cleaned.slice(0, 180) || 'file';
 }
@@ -39,8 +53,19 @@ function cleanMessage(value) {
   return raw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 200);
 }
 
+const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://scan-drop-gone.app.workbuddy.host').replace(/\/+$/, '');
+
 function baseUrl(req) {
-  return `${req.protocol}://${req.get('host')}`;
+  // 网关转发后 req.get('host') 可能是 127.0.0.1，二维码必须指向公网域名，手机才能打开
+  const forwarded = String(req.get('x-forwarded-host') || '').split(',')[0].trim();
+  if (forwarded && !/^127\.0\.0\.1(:\d+)?$/.test(forwarded) && !/^localhost(:\d+)?$/i.test(forwarded)) {
+    return `${(req.get('x-forwarded-proto') || 'https').split(',')[0].trim()}://${forwarded}`;
+  }
+  const host = req.get('host') || '';
+  if (/^127\.0\.0\.1(:\d+)?$/.test(host) || /^localhost(:\d+)?$/i.test(host) || /^\[?::1\]?(:\d+)?$/.test(host)) {
+    return PUBLIC_ORIGIN;
+  }
+  return `${req.protocol}://${host}`;
 }
 
 async function destroyRoom(id) {
@@ -90,7 +115,7 @@ app.post('/api/rooms', async (req, res) => {
     id = crypto.randomBytes(9).toString('base64url');
   } while (rooms.has(id));
   const rawCode = typeof req.query.sharecode === 'string' ? req.query.sharecode : '';
-  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : 'B62JPKXKBW';
   try {
     await fsp.mkdir(roomDir(id), { recursive: true });
   } catch (err) {
@@ -114,8 +139,11 @@ app.post('/api/rooms/:id/close', requireRoom, async (req, res) => {
 
 app.get('/api/rooms/:id/qr.svg', requireRoom, async (req, res) => {
   try {
-    const suffix = req.room.sharecode ? '?sharecode=' + encodeURIComponent(req.room.sharecode) : '';
-    const target = `${baseUrl(req)}/u/${req.room.id}${suffix}`;
+    const reqCode = typeof req.query.sharecode === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(req.query.sharecode) ? req.query.sharecode : '';
+    const code = req.room.sharecode || reqCode || 'B62JPKXKBW';
+    const suffix = '?sharecode=' + encodeURIComponent(code);
+    const origin = baseUrl(req);
+    const target = `${origin}/u/${req.room.id}${suffix}`;
     const svg = await QRCode.toString(target, {
       type: 'svg',
       errorCorrectionLevel: 'M',
@@ -143,6 +171,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
+  defParamCharset: 'utf8', // 让 busboy 直接按 UTF-8 解析文件名字段，避免 Ã... 乱码
   limits: { fileSize: MAX_FILE_BYTES, files: MAX_FILES, fieldSize: 64 * 1024 },
 });
 

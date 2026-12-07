@@ -1,24 +1,24 @@
 (function () {
   const dict = {
     zh: {
-      brand: '投喂',
+      brand: 'Feed',
       'nav.why': '功能', 'nav.live': '演示', 'nav.use': '使用', 'nav.faq': '问答', 'nav.github': 'GitHub',
       'hero.badge': '无需安装 · 用完即走',
       'hero.title1': '扫码传文件，', 'hero.title2': '关掉就消失。',
       'hero.desc': '打开网页，立刻生成一次性二维码。手机扫码传文件，电脑端实时看到并下载；关掉页面，二维码和文件一起消失。',
       'cta.use': '立即使用', 'cta.source': '查看源码',
       'hero.note': '无需注册 · 不留云端 · 手机直接扫',
-      'mock.title': '投喂 · 工作台', 'mock.tag': '房间已就绪',
+      'mock.title': 'Feed · 工作台', 'mock.tag': '房间已就绪',
       'mock.qrTitle': '用手机扫这个码', 'mock.qrDesc': '扫码后选择文件，可附一句留言',
       'mock.file1': '旅行照片.zip', 'mock.file2': '项目说明.pdf',
       'mock.foot': '实时同步 · 关闭页面即销毁',
-      'why.title': '四步到位，传得清清楚楚',
+      'why.title': '设计到位，传得清清楚楚',
       'why.desc': '不登录、不上传云端、不留下痕迹；只在浏览器和临时服务之间完成一次中转。',
       'why.f1t': '扫码即进', 'why.f1d': '打开页面生成一次性二维码，不用注册，也不用抄房间号。',
       'why.f2t': '手机直传', 'why.f2d': '选择任意格式的文件，可附一句留言；单个文件最大 1 GB。',
       'why.f3t': '实时接收', 'why.f3d': '电脑端实时列出文件，可单个下载，也可一键打包。',
       'why.f4t': '关掉即走', 'why.f4d': '关闭页面约 90 秒后房间自动销毁，也可手动立即清除。',
-      'live.title': '亲手玩一玩', 'live.desc': '下面展示真实使用时的样子。点击「立即使用」后才会生成属于你的二维码。',
+      'live.title': '上手试试看', 'live.desc': '下面展示真实使用时的样子。点击「立即使用」后才会生成属于你的二维码。',
       'live.c1t': '电脑端 · 打开就有码', 'live.c1d': '页面一打开就生成独立房间和二维码，无需任何设置。',
       'live.c2t': '手机端 · 选中即发送', 'live.c2d': '扫码后选择文件或拍照上传，文件会立即出现在电脑端。',
       'live.qrlabel': '一次性二维码示意', 'live.upload': '选择文件上传', 'live.download': '下载全部',
@@ -34,7 +34,7 @@
       'faq.q4': '可以让多个人一起传吗？', 'faq.a4': '可以。把同一个二维码发给身边的人，他们会传到同一个房间。',
       'cta.title': '免费、开源、即刻可用', 'cta.desc': '不需要安装，不需要配置。点一下就开始。',
       'cta.note': '无需注册 · 无需安装 · MIT 开源',
-      footer: '投喂 Feed · MIT License · BugDealer996'
+      footer: 'Feed · MIT License · BugDealer996'
     },
     en: {
       brand: 'Feed',
