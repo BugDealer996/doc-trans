@@ -4,82 +4,118 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>闪传 · 扫码即传</title>
+  <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
   <link rel="stylesheet" href="/styles.css" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
-<body>
-  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
-
-  <div class="shell">
-    <header class="topbar">
+<body data-title="title_desktop">
+  <div class="page">
+    <header class="nav">
       <div class="brand">
         <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="3" y="3" width="42" height="42" rx="13" fill="#2563eb"/>
+          <rect x="3" y="3" width="42" height="42" rx="13" fill="#4f46e5"/>
           <path d="M14 20v-4a2 2 0 0 1 2-2h4M28 14h4a2 2 0 0 1 2 2v4M34 28v4a2 2 0 0 1-2 2h-4M20 34h-4a2 2 0 0 1-2-2v-4"
                 stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-          <path d="M14 24h20" stroke="#a9ccff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M14 24h20" stroke="#c7d2fe" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="24" cy="24" r="2.7" fill="#fff"/>
         </svg>
-        <span>闪传<span class="brand-dot">.</span></span>
+        <span data-i18n="brand">闪传</span>
       </div>
-      <div class="top-actions">
-        <span class="live-pill" id="livePill"><i></i><span id="liveText">生成房间中</span></span>
-        <button class="text-btn" id="destroyBtn" type="button">销毁房间</button>
-      </div>
+      <nav class="nav-right">
+        <span class="status" id="livePill"><i></i><span id="liveText" data-i18n="live_creating">生成房间中</span></span>
+        <button class="nav-link" id="destroyBtn" type="button" data-i18n="destroy">销毁房间</button>
+      </nav>
     </header>
 
-    <main class="grid">
-      <section class="hero">
-        <p class="kicker">SCAN · DROP · GONE</p>
-        <h1>扫一下，<br /><span class="gradient">文件就到了。</span></h1>
-        <p class="lede">把二维码给身边的人，他们扫完就能把文件丢进来。<br />你关掉这个页面，房间和文件一起消失。</p>
-        <div class="steps">
-          <div class="step"><b>01</b><span>打开网页</span></div>
-          <div class="step"><b>02</b><span>扫码上传</span></div>
-          <div class="step"><b>03</b><span>挑着下载</span></div>
-        </div>
-      </section>
-
-      <section class="card qr-card" id="qrCard">
-        <div class="qr-wrap">
-          <div class="qr-frame">
-            <img id="qrImg" alt="扫码上传二维码" />
-            <div class="scanline"></div>
-            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-          </div>
-        </div>
-        <div class="room-row">
-          <div>
-            <span class="micro">房间号</span>
-            <strong id="roomCode">···· ····</strong>
-          </div>
-          <button class="pill-btn" id="copyBtn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h9v11H9zM6 15H4V4h11v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            复制链接
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="kicker">SCAN · DROP · GONE</p>
+        <h1><span data-i18n="hero_a">扫一下，</span><br /><span class="accent" data-i18n="hero_b">文件就到了。</span></h1>
+        <p class="lede" data-i18n="lede">扫码传文件，关页即消失。没有任何多余步骤。</p>
+        <div class="hero-actions">
+          <button class="btn-dark" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h9v11H9zM6 15H4V4h11v2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="copyLabel" data-i18n="copy">复制链接</span>
           </button>
+          <span class="note" data-i18n="qr_hint">仅此设备有效 · 关闭页面即销毁</span>
         </div>
-        <p class="micro center">仅此设备有效 · 关闭页面即销毁</p>
-      </section>
+      </div>
 
-      <section class="card inbox">
-        <div class="inbox-head">
-          <h2>收到的文件 <span class="count" id="fileCount">0</span></h2>
-          <button class="pill-btn subtle" id="downloadAll" type="button" hidden>全部下载</button>
+      <div class="mock" id="qrCard">
+        <div class="mock-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mock-title"><span data-i18n="mock_title">ROOM</span> / <b id="mockRoom">····</b></span>
         </div>
+        <div class="mock-body">
+          <div class="qr-stage" id="qrStage"><img id="qrImg" alt="QR code" /><span class="beam"></span></div>
+        </div>
+        <div class="mock-foot">
+          <span class="room-id" id="roomCode">···· ····</span>
+          <span class="mock-meta" data-i18n="live_online">房间在线</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="rule"></div>
+
+    <section class="features">
+      <article class="feature">
+        <span class="tile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 13h5M10 17h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3 data-i18n="feature1_title">任意格式</h3>
+        <p data-i18n="feature1_text">文档、图片、视频、压缩包，都能传。</p>
+      </article>
+      <article class="feature">
+        <span class="tile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8.3 7 10 4.1-1.7 7-5.6 7-10V6l-7-3Zm-3 9 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3 data-i18n="feature2_title">关页即销毁</h3>
+        <p data-i18n="feature2_text">房间关闭后，文件立即清除。</p>
+      </article>
+      <article class="feature">
+        <span class="tile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8V5h3M16 5h3v3M19 16v3h-3M8 19H5v-3M8 12h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3 data-i18n="feature3_title">扫码即传</h3>
+        <p data-i18n="feature3_text">无需登录，扫完就能传。</p>
+      </article>
+    </section>
+
+    <div class="rule"></div>
+
+    <section class="inbox-section">
+      <p class="eyebrow" data-i18n="received_kicker">INBOX</p>
+      <h2 data-i18n="received_title">收到的文件。</h2>
+      <p class="lede small" data-i18n="received_sub">挑一个下载，或者全部带走。</p>
+
+      <div class="panel stream-panel" id="streamPanel">
+        <header class="stream-head">
+          <span class="eyebrow" data-i18n="inbox_title">收到的文件</span>
+          <span class="counter" id="fileCount">0</span>
+          <button class="nav-link" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
+        </header>
         <div class="empty" id="emptyState">
-          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
-          <p>还没有文件飞过来</p>
-          <small>扫上面的二维码，随便什么格式都能传</small>
+          <svg class="empty-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 17 24 8l16 9-16 9-16-9Zm0 0v14l16 9 16-9V17M24 26v14"/>
+          </svg>
+          <p data-i18n="empty_title">还没有文件</p>
+          <small data-i18n="empty_hint">扫码就能传，任何格式都可以</small>
         </div>
         <ul class="file-list" id="fileList"></ul>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <footer class="foot">临时中转 · 不登录 · 不留存</footer>
+    <footer class="footer">
+      <span data-i18n="footer_left">闪传 · 临时文件中转</span>
+      <span data-i18n="footer_right">免费 · 无需登录 · 不留存</span>
+      <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="currentColor"/></svg>
+    </footer>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <script src="/i18n.js"></script>
   <script src="/ui.js"></script>
   <script src="/app.js"></script>
 </body>

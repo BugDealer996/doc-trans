@@ -48,25 +48,25 @@
       name.textContent = file.name;
       name.title = file.name;
       const meta = document.createElement('small');
-      const time = new Date(file.uploadedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      const time = new Date(file.uploadedAt).toLocaleTimeString(window.WBLang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
       meta.textContent = window.WBFormatSize(file.size) + ' · ' + time;
       info.append(name, meta);
 
       const down = document.createElement('a');
       down.className = 'icon-btn';
       down.href = downloadUrl(file);
-      down.title = '下载 ' + file.name;
+      down.title = window.WBText('download') + ' ' + file.name;
       down.appendChild(makeSvg(DOWNLOAD_ICON));
 
       const remove = document.createElement('button');
       remove.className = 'icon-btn danger';
       remove.type = 'button';
-      remove.title = '删除 ' + file.name;
+      remove.title = window.WBText('delete') + ' ' + file.name;
       remove.appendChild(makeSvg(TRASH_ICON));
       remove.addEventListener('click', async () => {
         const res = await fetch(api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}`), { method: 'DELETE' });
         if (res.ok) {
-          window.WBToast('已移除 ' + file.name);
+          window.WBToast(window.WBText('toast_removed', { name: file.name }));
           poll();
         }
       });
@@ -81,10 +81,10 @@
     dead = true;
     clearInterval(pollTimer);
     clearInterval(pingTimer);
-    $('liveText').textContent = '房间已销毁';
+    $('liveText').textContent = window.WBText('live_dead');
     $('livePill').classList.add('dead');
     $('qrCard').style.opacity = '.42';
-    $('emptyState').querySelector('p').textContent = '房间已经消失了';
+    $('emptyState').querySelector('p').textContent = window.WBText('expired_title');
     window.WBToast(message);
   }
 
@@ -92,15 +92,20 @@
     if (!roomId || dead) return;
     try {
       const res = await fetch(api(`/api/rooms/${roomId}/files`), { cache: 'no-store' });
-      if (res.status === 410) return fatal('房间已销毁，请刷新页面重新开始');
+      if (res.status === 410) return fatal(window.WBText('toast_dead'));
       if (!res.ok) return;
       const data = await res.json();
       const files = data.files || [];
       const fresh = files.filter((file) => !known.has(file.id));
       fresh.forEach((file) => known.add(file.id));
       if (fresh.length) {
+        const panel = $('streamPanel');
+        panel.classList.remove('ping');
+        void panel.offsetWidth;
+        panel.classList.add('ping');
+        setTimeout(() => panel.classList.remove('ping'), 800);
         window.WBConfetti();
-        window.WBToast(fresh.length === 1 ? '收到一个新文件' : `收到 ${fresh.length} 个新文件`);
+        window.WBToast(fresh.length === 1 ? window.WBText('toast_one') : window.WBText('toast_many', { n: fresh.length }));
       }
       render(files);
     } catch (_) {
@@ -125,32 +130,58 @@
       const data = await res.json();
       roomId = data.id;
       $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
-      $('roomCode').textContent = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
-      $('liveText').textContent = '房间在线';
+      const code = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
+      $('roomCode').textContent = code;
+      $('mockRoom').textContent = roomId.slice(0, 4).toUpperCase();
+      $('liveText').textContent = window.WBText('live_online');
       $('livePill').classList.remove('dead');
       $('qrCard').style.opacity = '1';
-      $('emptyState').querySelector('p').textContent = '还没有文件飞过来';
+      $('emptyState').querySelector('p').textContent = window.WBText('empty_title');
       render([]);
       poll();
       pollTimer = setInterval(poll, 1500);
       pingTimer = setInterval(ping, 20_000);
     } catch (_) {
-      $('liveText').textContent = '创建失败';
+      $('liveText').textContent = window.WBText('live_failed');
       $('livePill').classList.add('dead');
-      window.WBToast('房间创建失败，请刷新页面重试');
+      window.WBToast(window.WBText('toast_create_fail'));
     }
   }
 
-  $('copyBtn').addEventListener('click', async () => {
+  async function copyLink() {
     if (!roomId) return;
     const link = location.origin + '/u/' + roomId + (sharecode ? '?sharecode=' + encodeURIComponent(sharecode) : '');
     try {
       await navigator.clipboard.writeText(link);
-      window.WBToast('链接已复制');
     } catch (_) {
-      window.prompt('复制这个链接：', link);
+      window.prompt(window.WBText('prompt_copy'), link);
+      return;
     }
-  });
+    const button = $('copyBtn');
+    const label = $('copyLabel');
+    const original = label.textContent;
+    label.textContent = window.WBText('copied');
+    button.classList.add('copied');
+    setTimeout(() => {
+      label.textContent = original;
+      button.classList.remove('copied');
+    }, 1500);
+    window.WBToast(window.WBText('toast_copied'));
+  }
+
+  $('copyBtn').addEventListener('click', copyLink);
+  $('roomCode').addEventListener('click', copyLink);
+
+  if (window.matchMedia('(hover: hover)').matches) {
+    const card = $('qrCard');
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      const dx = (event.clientX - rect.left) / rect.width - .5;
+      const dy = (event.clientY - rect.top) / rect.height - .5;
+      card.style.transform = `perspective(900px) rotateX(${(-dy * 5).toFixed(2)}deg) rotateY(${(dx * 5).toFixed(2)}deg)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  }
 
   $('downloadAll').addEventListener('click', () => {
     currentFiles.forEach((file, index) => {
@@ -163,14 +194,14 @@
         link.remove();
       }, index * 260);
     });
-    window.WBToast(`正在下载 ${currentFiles.length} 个文件`);
+    window.WBToast(window.WBText('toast_downloading', { n: currentFiles.length }));
   });
 
   $('destroyBtn').addEventListener('click', async () => {
     if (!roomId || dead) return;
-    if (!window.confirm('确定销毁这个房间吗？里面的文件会被立即删除。')) return;
+    if (!window.confirm(window.WBText('confirm_destroy'))) return;
     await fetch(api(`/api/rooms/${roomId}/close`), { method: 'POST' }).catch(() => {});
-    fatal('房间已销毁');
+    fatal(window.WBText('live_dead'));
   });
 
   window.addEventListener('pagehide', () => {

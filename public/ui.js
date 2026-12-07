@@ -13,18 +13,18 @@
   window.WBConfetti = function () {
     const layer = document.getElementById('confettiLayer');
     if (!layer) return;
-    const colors = ['#2563eb', '#60a5fa', '#8b5cf6', '#38bdf8', '#fbbf24'];
-    for (let i = 0; i < 18; i += 1) {
+    const colors = ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
+    for (let i = 0; i < 12; i += 1) {
       const piece = document.createElement('i');
       piece.className = 'confetti';
-      piece.style.left = (34 + Math.random() * 32) + '%';
-      piece.style.top = (26 + Math.random() * 20) + '%';
+      piece.style.left = (40 + Math.random() * 20) + '%';
+      piece.style.top = (32 + Math.random() * 14) + '%';
       piece.style.background = colors[i % colors.length];
-      piece.style.setProperty('--dx', Math.round(Math.random() * 260 - 130) + 'px');
-      piece.style.setProperty('--dur', (0.9 + Math.random() * 0.6).toFixed(2) + 's');
-      piece.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+      piece.style.setProperty('--dx', Math.round(Math.random() * 180 - 90) + 'px');
+      piece.style.setProperty('--dur', (0.7 + Math.random() * 0.4).toFixed(2) + 's');
+      piece.style.animationDelay = (Math.random() * 0.1).toFixed(2) + 's';
       layer.appendChild(piece);
-      setTimeout(() => piece.remove(), 1900);
+      setTimeout(() => piece.remove(), 1300);
     }
   };
 

@@ -9,8 +9,8 @@
   function showExpired() {
     $('uploadMain').hidden = true;
     $('expired').hidden = false;
-    document.querySelector('.upload-top .live-pill').classList.add('dead');
-    document.querySelector('.upload-top .live-pill span')?.remove();
+    document.querySelector('.upload-top .status').classList.add('dead');
+    document.querySelector('.upload-top .status span').textContent = window.WBText('live_dead');
   }
 
   if (!roomId) return showExpired();
@@ -18,10 +18,43 @@
   fetch(api(`/api/rooms/${roomId}`), { cache: 'no-store' })
     .then((res) => { if (!res.ok) throw new Error('gone'); return res.json(); })
     .then((data) => {
-      $('roomTag').textContent = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
-      if (data.count > 0) window.WBToast('这个房间已经有文件了');
+      const room = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
+      $('sendLede').textContent = window.WBText('send_lede', { room: room });
+      if (data.count > 0) window.WBToast(window.WBText('toast_existing'));
     })
     .catch(showExpired);
+
+  const uploader = $('uploadCore');
+  const ring = $('ringProgress');
+  const progress = new Map();
+  let active = 0;
+  let failures = 0;
+
+  function updateRing() {
+    let sum = 0;
+    progress.forEach((value) => { sum += value; });
+    const avg = progress.size ? sum / progress.size : 0;
+    ring.style.strokeDashoffset = (276.46 * (1 - avg / 100)).toFixed(2);
+  }
+
+  function settle(ok) {
+    active -= 1;
+    if (!ok) failures += 1;
+    if (active > 0) return;
+    if (failures === 0) {
+      uploader.classList.add('done');
+      if (navigator.vibrate) navigator.vibrate(20);
+      setTimeout(() => {
+        uploader.classList.remove('done');
+        progress.clear();
+        updateRing();
+      }, 1400);
+    } else {
+      progress.clear();
+      updateRing();
+    }
+    failures = 0;
+  }
 
   function makeItem(file) {
     const li = document.createElement('li');
@@ -55,6 +88,8 @@
   }
 
   function send(file, item) {
+    active += 1;
+    uploader.classList.remove('done');
     const form = new FormData();
     form.append('files', file, file.name);
 
@@ -66,28 +101,34 @@
       const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
       item.bar.style.width = pct + '%';
       item.state.textContent = pct + '%';
+      progress.set(item, pct);
+      updateRing();
     };
 
     xhr.onload = () => {
       if (xhr.status === 200) {
         item.li.className = 'done';
         item.bar.style.width = '100%';
-        item.state.textContent = '已送达';
+        item.state.textContent = window.WBText('q_done');
+        progress.set(item, 100);
+        updateRing();
         window.WBConfetti();
-        window.WBToast('文件已送达');
+        window.WBToast(window.WBText('toast_delivered'));
+        settle(true);
       } else {
-        fail('上传失败 · 点击重试');
+        fail(window.WBText('q_fail'));
       }
     };
 
-    xhr.onerror = () => fail('网络中断 · 点击重试');
-    xhr.ontimeout = () => fail('超时 · 点击重试');
+    xhr.onerror = () => fail(window.WBText('q_network'));
+    xhr.ontimeout = () => fail(window.WBText('q_timeout'));
     xhr.timeout = 15 * 60 * 1000;
     xhr.send(form);
 
     function fail(message) {
       item.li.className = 'fail';
       item.state.textContent = message;
+      settle(false);
       item.state.onclick = () => {
         item.li.className = '';
         item.bar.style.width = '0%';
@@ -109,7 +150,7 @@
   const drop = $('dropZone');
 
   drop.addEventListener('click', (event) => {
-    if (event.target === fileInput) return;
+    if (event.target.closest('button, input')) return;
     fileInput.click();
   });
   drop.addEventListener('keydown', (event) => {
