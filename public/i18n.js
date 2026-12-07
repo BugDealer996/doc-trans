@@ -6,9 +6,9 @@
 
   const dict = {
     zh: {
-      title_desktop: '投喂 · 扫码即传',
-      title_upload: '丢文件进来 · 投喂',
-      brand: '投喂',
+      title_desktop: 'Feed · 扫码即传',
+      title_upload: '丢文件进来 · Feed',
+      brand: 'Feed',
       nav_feature: '功能',
       nav_experience: '体验',
       nav_install: '开始',
@@ -21,7 +21,7 @@
       cta_primary: '复制上传链接',
       cta_secondary: '开始投喂',
       hero_foot: '无需账号 · 任意格式 · 关页即销毁',
-      win_title: '投喂工作台',
+      win_title: 'Feed 工作台',
       win_badge: 'LIVE',
       win_label: '收到的文件',
       win_hint: '手机扫码后，文件会出现在这里',
@@ -53,7 +53,7 @@
       cta_band_title: '现在就投喂一个。',
       cta_band_sub: '打开页面，二维码已经在那儿了。',
       cta_band_btn: '复制上传链接',
-      footer_left: '投喂 · 临时文件中转',
+      footer_left: 'Feed · 临时文件中转',
       footer_right: '免费 · 无需登录 · 不留存',
       send_kicker: 'SEND A FILE',
       send_lede: '传到房间 {room}',

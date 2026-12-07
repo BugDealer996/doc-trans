@@ -1,14 +1,14 @@
 (function () {
   const dict = {
     zh: {
-      brand: '投喂',
+      brand: 'Feed',
       'nav.why': '功能', 'nav.live': '演示', 'nav.use': '使用', 'nav.faq': '问答', 'nav.github': 'GitHub',
       'hero.badge': '无需安装 · 用完即走',
       'hero.title1': '扫码传文件，', 'hero.title2': '关掉就消失。',
       'hero.desc': '打开网页，立刻生成一次性二维码。手机扫码传文件，电脑端实时看到并下载；关掉页面，二维码和文件一起消失。',
       'cta.use': '立即使用', 'cta.source': '查看源码',
       'hero.note': '无需注册 · 不留云端 · 手机直接扫',
-      'mock.title': '投喂 · 工作台', 'mock.tag': '房间已就绪',
+      'mock.title': 'Feed · 工作台', 'mock.tag': '房间已就绪',
       'mock.qrTitle': '用手机扫这个码', 'mock.qrDesc': '扫码后选择文件，可附一句留言',
       'mock.file1': '旅行照片.zip', 'mock.file2': '项目说明.pdf',
       'mock.foot': '实时同步 · 关闭页面即销毁',
@@ -34,7 +34,7 @@
       'faq.q4': '可以让多个人一起传吗？', 'faq.a4': '可以。把同一个二维码发给身边的人，他们会传到同一个房间。',
       'cta.title': '免费、开源、即刻可用', 'cta.desc': '不需要安装，不需要配置。点一下就开始。',
       'cta.note': '无需注册 · 无需安装 · MIT 开源',
-      footer: '投喂 Feed · MIT License · BugDealer996'
+      footer: 'Feed · MIT License · BugDealer996'
     },
     en: {
       brand: 'Feed',
