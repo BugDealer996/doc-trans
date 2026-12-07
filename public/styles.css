@@ -42,13 +42,7 @@ body {
   position: sticky; top: 0; z-index: 30;
   width: 100%; height: 72px;
   background: transparent;
-  border-bottom: 1px solid rgba(226, 232, 247, .9);
-}
-.tool-page .topbar::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: rgba(255, 255, 255, .56);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 0;
 }
 .topbar-inner { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand-mark { width: 26px; height: 26px; display: grid; place-items: center; }
@@ -70,27 +64,17 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 .window {
   position: relative;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, .86);
+  border: 0;
   border-radius: 22px;
-  box-shadow:
-    0 30px 80px rgba(37, 99, 235, .13),
-    0 2px 10px rgba(17, 24, 39, .04),
-    inset 0 1px 0 rgba(255, 255, 255, .95);
+  box-shadow: none;
   overflow: hidden;
-}
-.window::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: rgba(255, 255, 255, .22);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  z-index: 0;
 }
 .window > * { position: relative; z-index: 1; }
 .win-titlebar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 38px;
-  background: rgba(255, 255, 255, .22);
-  border-bottom: 1px solid rgba(226, 232, 247, .9);
+  background: transparent;
+  border-bottom: 0;
 }
 .win-title-wrap { display: inline-flex; align-items: center; gap: 13px; }
 .win-dots { display: inline-flex; align-items: center; gap: 5px; }
@@ -129,12 +113,10 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 .file-list li {
   display: grid; grid-template-columns: 22px minmax(0,1fr) auto auto; align-items: center; gap: 12px;
   margin-top: 8px; padding: 13px 16px;
-  background: rgba(255, 255, 255, .46);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(10px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, .9);
+  background: transparent;
+  border: 0;
   border-radius: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 18px rgba(37, 99, 235, .05);
+  box-shadow: none;
   will-change: transform, opacity;
   transition: border-color .25s ease, box-shadow .25s ease;
 }
@@ -154,10 +136,8 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 .win-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 16px 44px;
-  background: rgba(255, 255, 255, .24);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  border-top: 1px solid rgba(226, 232, 247, .9);
+  background: transparent;
+  border-top: 0;
 }
 .sync-note { display: inline-flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 600; color: #7b88a3; }
 .sync-note i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
@@ -204,7 +184,11 @@ body.upload-page {
   min-height: 100vh;
 }
 .upload-page .page { position: relative; z-index: 1; max-width: 460px; min-height: 100vh; margin: 0 auto; padding: 0 0 40px; background: transparent; box-shadow: none; display: flex; flex-direction: column; }
-.lg-stage-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+/* 上传阶段直接沿用 shader 开场作为背景：DOM 只负责文字、加号和文件列表 */
+.intro-as-bg .intro { z-index: 0; pointer-events: none; }
+.intro-as-bg .page { pointer-events: none; }
+.intro-as-bg .lens-plus, .intro-as-bg .folder { pointer-events: auto; }
+.stage-ready .uploader { display: none; }
 .upload-page .topbar { display: none; }
 .upload-page .topbar-legacy {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -472,7 +456,7 @@ body.upload-page {
 /* 投放区：虚线玻璃卡 */
 .drop-zone {
   position: relative; z-index: 2;
-  padding: 270px 26px 34px; text-align: center; outline: none; cursor: pointer;
+  padding: 440px 26px 34px; text-align: center; outline: none; cursor: pointer;
   background: transparent;
   border: 0;
   border-radius: 0;

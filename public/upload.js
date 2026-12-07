@@ -47,8 +47,12 @@
   function enterStage() {
     if (entered) return;
     entered = true;
-    if (introEl) introEl.classList.add('gone');
-    if (introApi) introApi.setEnabled && introApi.setEnabled(false);
+    // 保留 shader 开场作为整屏液态玻璃背景，只关掉手势与文案；不再切到 CSS 模拟层
+    if (introApi) {
+      if (introApi.setEnabled) introApi.setEnabled(false);
+      if (introApi.setTextVisible) introApi.setTextVisible(false);
+    }
+    document.body.classList.add('intro-as-bg');
     main.classList.remove('stage-intro');
     main.classList.add('stage-ready');
     setTimeout(() => applySwipeText(0), 420);

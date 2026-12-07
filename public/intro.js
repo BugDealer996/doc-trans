@@ -244,6 +244,7 @@
     setEnabled: setEnabled,
     isManual: manual,
     hasGlass: !!glass,
+    setTextVisible: function (v) { if (glass && glass.setTextVisible) glass.setTextVisible(v); },
   };
 
   raf = requestAnimationFrame(frame);

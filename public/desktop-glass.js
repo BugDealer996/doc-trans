@@ -52,7 +52,10 @@
     '  col.r = texture2D(iBg, suv + n * dis / iRes).r;',
     '  col.g = texture2D(iBg, suv).g;',
     '  col.b = texture2D(iBg, suv - n * dis / iRes).b;',
-    '  col = mix(col, vec3(0.985, 0.992, 1.0), 0.05);',
+    '  col = mix(col, vec3(1.0), 0.10);',
+    // 极细的白色边缘高光，让玻璃卡在浅色背景上自然显形（无描边、无脏点）
+    '  float rim = smoothstep(-3.0, 0.0, d) * (1.0 - smoothstep(0.0, 2.0, d));',
+    '  col = mix(col, vec3(1.0), rim * 0.55);',
     '  float aa = 1.0 - smoothstep(-1.0, 1.0, d);',
     '  return mix(base, col, aa);',
     '}',
@@ -161,8 +164,12 @@
           ctx.fillRect(0, 0, scene.width, scene.height);
         }
       } else {
-        ctx.fillStyle = (opts && opts.bgColor) || '#f7f9ff';
-        ctx.fillRect(0, 0, scene.width, scene.height);
+        const w = scene.width, h = scene.height;
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, (opts && opts.bgColor) || '#f7f9ff');
+        g.addColorStop(1, '#eef3ff');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
       }
     }
 

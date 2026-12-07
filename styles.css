@@ -36,13 +36,7 @@ svg { display: block; }
   width: 100%;
   height: 76px;
   background: transparent;
-  border-bottom: 1px solid rgba(232, 236, 247, .9);
-}
-.topbar::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: rgba(255, 255, 255, .56);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 0;
 }
 .topbar-inner {
   position: relative; z-index: 1;
@@ -135,10 +129,10 @@ h1 {
 /* 产品窗口 */
 .hero-visual { min-width: 0; }
 .mock-window {
-  background: #fff;
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 0;
   border-radius: 18px;
-  box-shadow: 0 28px 60px rgba(17, 24, 39, .09), 0 2px 8px rgba(17, 24, 39, .03);
+  box-shadow: none;
   overflow: hidden;
 }
 .mock-top {
@@ -214,10 +208,10 @@ h1 {
 .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .feature-card {
   padding: 22px 20px 24px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, .035);
+  background: transparent;
+  box-shadow: none;
 }
 .feature-icon {
   width: 36px; height: 36px;
@@ -235,10 +229,10 @@ h1 {
 .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .demo-card {
   padding: 24px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, .035);
+  background: transparent;
+  box-shadow: none;
 }
 .demo-head { display: flex; align-items: center; gap: 10px; }
 .demo-head .num {
@@ -262,11 +256,11 @@ h1 {
 }
 .stage-window {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 10px;
-  background: #fff;
+  background: transparent;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(17, 24, 39, .05);
+  box-shadow: none;
 }
 .stage-bar {
   display: flex; align-items: center; gap: 8px;
@@ -316,10 +310,10 @@ h1 {
 .step-card {
   position: relative;
   padding: 24px 22px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, .035);
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
 }
 .step-num {
@@ -346,10 +340,10 @@ h1 {
 .faq-list { max-width: 780px; margin: 0 auto; }
 .faq-item {
   margin-bottom: 10px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 6px 18px rgba(17, 24, 39, .03);
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
 }
 .faq-item summary {
@@ -397,24 +391,9 @@ h1 {
 .cta-band {
   position: relative;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, .9);
-  box-shadow:
-    0 22px 56px rgba(37, 99, 235, .10),
-    0 2px 8px rgba(17, 24, 39, .035),
-    inset 0 1px 0 rgba(255, 255, 255, .95);
+  border: 0;
+  box-shadow: none;
   overflow: hidden;
-}
-.mock-window::before,
-.feature-card::before,
-.demo-card::before,
-.step-card::before,
-.faq-item::before,
-.cta-band::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: rgba(255, 255, 255, .22);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  z-index: 0;
 }
 .mock-window > *,
 .feature-card > *,
@@ -424,12 +403,10 @@ h1 {
 .cta-band > * { position: relative; z-index: 1; }
 .mock-file,
 .stage-file {
-  background: rgba(255, 255, 255, .55);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
-  backdrop-filter: blur(8px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, .82);
+  background: transparent;
+  border: 0;
 }
-.stage-window { background: rgba(255, 255, 255, .52); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.stage-window { background: transparent; }
 
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 48px; padding: 64px 0 88px; }

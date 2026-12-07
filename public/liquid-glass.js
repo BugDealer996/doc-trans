@@ -146,7 +146,7 @@
   function create(canvas, opts) {
     if (!canvas) return null;
     const plain = !!(opts && opts.plain);   // 静态球：球外强制纯白
-    const noText = !!(opts && opts.noText); // 上传阶段：保留环境光晕但不画开场文案
+    let textVisible = !(opts && opts.noText);
     const gl = canvas.getContext('webgl', {
       alpha: false, antialias: false, premultipliedAlpha: false,
       preserveDrawingBuffer: !!(opts && opts.preserve),
@@ -239,7 +239,7 @@
         });
       }
 
-      if (!plain && !noText) {
+      if (!plain && textVisible) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const font = (opts && opts.fontFamily) || '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif';
@@ -308,6 +308,7 @@
     return {
       render: render,
       resize: resize,
+      setTextVisible: function (v) { textVisible = v !== false; },
       state: function () { return { w: W, h: H, dpr: DPR }; },
       destroy: function () {
         window.removeEventListener('resize', resize);
