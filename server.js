@@ -116,7 +116,7 @@ app.get('/api/rooms/:id/qr.svg', requireRoom, async (req, res) => {
       errorCorrectionLevel: 'M',
       margin: 1,
       width: 320,
-      color: { dark: '#2563eb', light: '#ffffff' },
+      color: { dark: '#000000', light: '#ffffff' },
     });
     res.type('image/svg+xml').set('Cache-Control', 'no-store').send(svg);
   } catch (err) {
