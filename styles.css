@@ -35,8 +35,10 @@ svg { display: block; }
   z-index: 50;
   width: 100%;
   height: 76px;
-  background: transparent;
-  border-bottom: 0;
+  background: rgba(255, 255, 255, .32);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, .55);
 }
 .topbar-inner {
   position: relative; z-index: 1;
@@ -382,7 +384,7 @@ h1 {
 .footer-spark { color: var(--blue); }
 .footer-spark svg { width: 14px; height: 14px; }
 
-/* ---------- 液态玻璃：WebGL 逐像素折射 + SVG feDisplacementMap 背板位移 ---------- */
+/* ---------- 液态玻璃卡：WebGL 边缘折射高光 + 磨砂背板压住背后内容 ---------- */
 .mock-window,
 .feature-card,
 .demo-card,
@@ -390,9 +392,11 @@ h1 {
 .faq-item,
 .cta-band {
   position: relative;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
+  background: rgba(255, 255, 255, .34);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 12px 34px rgba(37, 99, 235, .06), 0 2px 8px rgba(17, 24, 39, .025);
   overflow: hidden;
 }
 .mock-window > *,

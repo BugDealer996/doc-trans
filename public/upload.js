@@ -47,10 +47,9 @@
   function enterStage() {
     if (entered) return;
     entered = true;
-    // 保留 shader 开场作为整屏液态玻璃背景，只关掉手势与文案；不再切到 CSS 模拟层
+    // 保留 shader 球与其纹理文案（字在玻璃下方被折射），只关掉手势
     if (introApi) {
       if (introApi.setEnabled) introApi.setEnabled(false);
-      if (introApi.setTextVisible) introApi.setTextVisible(false);
     }
     document.body.classList.add('intro-as-bg');
     main.classList.remove('stage-intro');
