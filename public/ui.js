@@ -38,14 +38,15 @@
 
   window.WBKind = function (name) {
     const ext = String(name || '').split('.').pop().toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'svg', 'bmp'].includes(ext)) return { label: 'IMG', cls: 'pink' };
-    if (['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext)) return { label: 'VID', cls: 'violet' };
-    if (['mp3', 'wav', 'm4a', 'flac', 'aac'].includes(ext)) return { label: 'AUD', cls: 'amber' };
-    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return { label: 'ZIP', cls: 'green' };
-    if (ext === 'pdf') return { label: 'PDF', cls: 'pink' };
+    // 统一蓝色系：所有类型图标共用同一套配色，仅用文字标签区分类型
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'svg', 'bmp'].includes(ext)) return { label: 'IMG', cls: '' };
+    if (['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext)) return { label: 'VID', cls: '' };
+    if (['mp3', 'wav', 'm4a', 'flac', 'aac'].includes(ext)) return { label: 'AUD', cls: '' };
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return { label: 'ZIP', cls: '' };
+    if (ext === 'pdf') return { label: 'PDF', cls: '' };
     if (['doc', 'docx', 'txt', 'md', 'rtf', 'pages'].includes(ext)) return { label: 'DOC', cls: '' };
-    if (['xls', 'xlsx', 'csv', 'numbers'].includes(ext)) return { label: 'XLS', cls: 'green' };
-    if (['ppt', 'pptx', 'key'].includes(ext)) return { label: 'PPT', cls: 'amber' };
+    if (['xls', 'xlsx', 'csv', 'numbers'].includes(ext)) return { label: 'XLS', cls: '' };
+    if (['ppt', 'pptx', 'key'].includes(ext)) return { label: 'PPT', cls: '' };
     return { label: (ext || 'FILE').slice(0, 4).toUpperCase(), cls: '' };
   };
 })();

@@ -102,10 +102,6 @@ body {
 }
 @keyframes slideIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .file-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 8px; font-weight: 850; }
-.file-icon.pink { background: #eff6ff; color: #2563eb; }
-.file-icon.green { background: #f0fdf4; color: #15803d; }
-.file-icon.violet { background: #eff6ff; color: #2563eb; }
-.file-icon.amber { background: #fffbeb; color: #b45309; }
 .file-info { min-width: 0; }
 .file-info strong { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .file-info small { display: block; margin-top: 2px; font-size: 9px; color: var(--muted); }
