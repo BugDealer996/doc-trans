@@ -406,6 +406,8 @@ body.upload-page {
 .upload-page .drop-zone h1,
 .upload-page .swipe-hint,
 .upload-page .source-hint { display: none !important; }
+/* 背景模式下球与文案占据上部，收件夹下移到文案下方，避免挤在一行 */
+.intro-as-bg .drop-zone { height: 620px; padding: 0; }
 
 /* 旧白馒头开场样式已移除：手机端与首页统一使用真折射玻璃透镜开场 */
 
