@@ -218,22 +218,50 @@ body.upload-page {
 .drop-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .source-hint { margin: 12px auto 0; max-width: 300px; font-size: 11px; line-height: 1.6; color: #9aa6bd; text-align: center; }
 
-/* 圆形上传图标 */
+/* 圆形上传图标：多层折射的玻璃质感 */
 .uploader { position: relative; width: 112px; height: 112px; margin: 0 auto; }
+.uploader::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px solid rgba(37,99,235,.36);
+  box-shadow: 0 0 0 5px rgba(37,99,235,.05);
+  pointer-events: none; animation: ripple 3s ease-out infinite;
+}
 .progress-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track, .ring-value { fill: none; stroke-width: 2.5; }
 .ring-track { stroke: rgba(120,138,200,.16); }
 .ring-value { stroke: var(--blue); stroke-linecap: round; stroke-dasharray: 276.46; stroke-dashoffset: 276.46; transition: stroke-dashoffset .2s ease; }
 .uploader-face {
-  position: absolute; inset: 11px; border-radius: 50%;
-  background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(235,243,255,.9));
-  border: 1px solid rgba(255,255,255,.98);
+  position: absolute; inset: 11px; border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.55) 28%, rgba(255,255,255,0) 52%),
+    linear-gradient(145deg, rgba(255,255,255,.82) 0%, rgba(226,238,255,.62) 46%, rgba(200,220,255,.5) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.92);
   display: grid; place-items: center;
-  box-shadow: 0 10px 26px rgba(37,99,235,.16), inset 0 1px 2px rgba(255,255,255,.9);
-  transition: transform .25s cubic-bezier(.2,.9,.3,1.3);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,1),
+    inset 0 -2px 6px rgba(37,99,235,.12),
+    inset 0 0 22px rgba(255,255,255,.42),
+    0 14px 30px rgba(37,99,235,.18),
+    0 3px 8px rgba(37,99,235,.08);
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.3), box-shadow .25s;
 }
-.uploader-face::before { content: ''; position: absolute; inset: -9px; border: 1px solid rgba(37,99,235,.45); border-radius: 50%; pointer-events: none; animation: ripple 2.6s ease-out infinite; }
-@keyframes ripple { 0% { transform: scale(.92); opacity: .7; } 70%,100% { transform: scale(1.3); opacity: 0; } }
+.uploader-face::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%);
+  mix-blend-mode: screen;
+}
+.uploader-face::after {
+  content: ''; position: absolute; inset: 2px; border-radius: inherit; pointer-events: none;
+  border-top: 1px solid rgba(255,255,255,.85);
+  border-left: 1px solid rgba(255,255,255,.6);
+  border-bottom: 1px solid rgba(37,99,235,.14);
+  border-right: 1px solid rgba(37,99,235,.1);
+  box-shadow: inset -4px -6px 14px rgba(37,99,235,.08), inset 4px 6px 14px rgba(255,255,255,.5);
+}
+.uploader-face > svg { position: relative; z-index: 2; }
+@keyframes ripple { 0% { transform: scale(.9); opacity: .55; } 70%,100% { transform: scale(1.28); opacity: 0; } }
 .drop-zone:hover .uploader-face { transform: translateY(-3px) scale(1.04); }
 .drop-zone:active .uploader-face { transform: scale(.96); }
 .arrow-mark, .check-mark { width: 42px; height: 42px; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
@@ -244,7 +272,7 @@ body.upload-page {
 .uploader.done .check-mark { display: block; }
 .uploader.done .check-mark path { animation: draw .4s ease forwards; }
 .uploader.done .ring-value { stroke-dashoffset: 0 !important; }
-.uploader.done .uploader-face::before { animation: none; opacity: 0; }
+.uploader.done::before { animation: none; opacity: 0; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 .mini-btn {
