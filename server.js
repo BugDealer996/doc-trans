@@ -39,8 +39,19 @@ function cleanMessage(value) {
   return raw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 200);
 }
 
+const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://scan-drop-gone.app.workbuddy.host').replace(/\/+$/, '');
+
 function baseUrl(req) {
-  return `${req.protocol}://${req.get('host')}`;
+  // 网关转发后 req.get('host') 可能是 127.0.0.1，二维码必须指向公网域名，手机才能打开
+  const forwarded = String(req.get('x-forwarded-host') || '').split(',')[0].trim();
+  if (forwarded && !/^127\.0\.0\.1(:\d+)?$/.test(forwarded) && !/^localhost(:\d+)?$/i.test(forwarded)) {
+    return `${(req.get('x-forwarded-proto') || 'https').split(',')[0].trim()}://${forwarded}`;
+  }
+  const host = req.get('host') || '';
+  if (/^127\.0\.0\.1(:\d+)?$/.test(host) || /^localhost(:\d+)?$/i.test(host) || /^\[?::1\]?(:\d+)?$/.test(host)) {
+    return PUBLIC_ORIGIN;
+  }
+  return `${req.protocol}://${host}`;
 }
 
 async function destroyRoom(id) {
@@ -115,7 +126,8 @@ app.post('/api/rooms/:id/close', requireRoom, async (req, res) => {
 app.get('/api/rooms/:id/qr.svg', requireRoom, async (req, res) => {
   try {
     const suffix = req.room.sharecode ? '?sharecode=' + encodeURIComponent(req.room.sharecode) : '';
-    const target = `${baseUrl(req)}/u/${req.room.id}${suffix}`;
+    const origin = baseUrl(req);
+    const target = `${origin}/u/${req.room.id}${suffix}`;
     const svg = await QRCode.toString(target, {
       type: 'svg',
       errorCorrectionLevel: 'M',

@@ -23,11 +23,17 @@ svg { display: block; }
 
 /* 顶栏 */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #f1f3f9;
+  background: rgba(255, 255, 255, .72);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid rgba(232, 236, 247, .85);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-mark {
@@ -344,11 +350,12 @@ h1 {
 
 /* 底部 CTA */
 .cta-band {
-  margin-bottom: 56px;
-  padding: 68px 24px 64px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-bottom: 0;
+  padding: 76px 24px 72px;
   text-align: center;
-  border: 1px solid #e4ebff;
-  border-radius: 20px;
+  border-top: 1px solid #e4ebff;
   background: linear-gradient(135deg, #eef3ff 0%, #f8faff 100%);
 }
 .cta-band h2 { margin: 0 0 12px; font-size: clamp(25px, 3vw, 32px); letter-spacing: -.025em; font-weight: 800; }
@@ -357,7 +364,7 @@ h1 {
 
 .footer {
   display: flex; align-items: center; justify-content: space-between;
-  padding-bottom: 38px;
+  padding: 26px 0 38px;
   color: #9ca3af;
   font-size: 11px;
 }
