@@ -22,35 +22,16 @@
     })
     .catch(showExpired);
 
-  // 玻璃气泡场：真实照片球面折射纹理 + 浮力/阻尼/磁吸/碰撞物理引擎
+  // 用户要求：不要任何气泡场，画面只保留中间一个玻璃球（加号上传入口）
+  const canvas = $('refractCanvas');
+  if (canvas) canvas.hidden = true;
   const field = $('bubbleField');
-  let bubbles = null;
-  try {
-    if (window.WBBubbles) {
-      bubbles = window.WBBubbles.create(field, {
-        originEl: $('uploadCore'),
-        refractCanvas: $('refractCanvas'),
-        minSize: 18,
-        maxSize: 62,
-        max: 70,
-        top: 8,
-        yShift: 96,
-        clusterTop: true,
-      });
-    }
-  } catch (err) {
-    console.warn('bubble field disabled:', err);
-    bubbles = null;
-    const canvas = $('refractCanvas');
-    if (canvas) canvas.hidden = true;
-  }
-  if (bubbles) bubbles.seed(12);
+  if (field) field.hidden = true;
 
-  let swipeAt = 0;
-  let touchY = null;
   let entered = false;
   const main = $('uploadMain');
   const cue = $('swipeCue');
+  const introEl = $('intro');
   const introApi = window.WBIntro;
   function applySwipeText(progress) {
     const g = Math.max(0, Math.min(1, progress));
@@ -62,34 +43,17 @@
     }
     if (hint) hint.style.opacity = String(1 - 0.55 * g);
   }
+  // 点加号选完文件后，淡出开场、露出上传界面；全程无气泡
   function enterStage() {
     if (entered) return;
     entered = true;
+    if (introEl) introEl.classList.add('gone');
+    if (introApi) introApi.setEnabled && introApi.setEnabled(false);
     main.classList.remove('stage-intro');
     main.classList.add('stage-ready');
-    // 转场后气泡从圆圈成批涌出，越过中上部磁吸区后在顶端聚成漏斗云团
-    if (bubbles) bubbles.burst(9, 58);
     setTimeout(() => applySwipeText(0), 420);
   }
-  // 透镜收拢动画完成后由 intro 派发，统一在这里切到上传界面
   window.addEventListener('wabi:enter', enterStage);
-  // 点击引导：直接让透镜收拢，收拢完成再进入，保证过渡一致
-  cue.addEventListener('click', () => { if (introApi) introApi.leave(); else enterStage(); });
-  main.addEventListener('touchmove', (event) => {
-    const y = event.touches[0] && event.touches[0].clientY;
-    if (entered && Date.now() - swipeAt > 180) {
-      swipeAt = Date.now();
-      if (bubbles) bubbles.burst(3, 44);
-    }
-    touchY = y;
-  }, { passive: true });
-  main.addEventListener('touchend', () => { touchY = null; }, { passive: true });
-  main.addEventListener('wheel', (event) => {
-    if (entered && Date.now() - swipeAt > 180) {
-      swipeAt = Date.now();
-      if (bubbles) bubbles.burst(3, 44);
-    }
-  }, { passive: true });
 
   const uploader = $('uploadCore');
   const ring = $('ringProgress');
@@ -243,7 +207,6 @@
         progress.set(item, 100);
         updateRing();
         window.WBConfetti();
-        if (bubbles) bubbles.burst(4, 32);
         window.WBToast(window.WBText('toast_delivered'));
         settle(true);
       } else {
@@ -325,6 +288,13 @@
   const fileInput = $('fileInput');
   const drop = $('dropZone');
 
+  // 中间玻璃球里的加号就是上传入口：点它直接选文件
+  const lensPlus = $('lensPlus');
+  if (lensPlus) lensPlus.addEventListener('click', (event) => {
+    event.stopPropagation();
+    fileInput.click();
+  });
+
   // 微信/企业微信内置浏览器里 file input 经常被拦截，给出可操作的提示
   // i18n 会在 DOMContentLoaded 统一写入 data-i18n 文案，所以提示要排在它之后
   if (/MicroMessenger|WeChat/i.test(navigator.userAgent)) {
@@ -354,6 +324,7 @@
     if (event.dataTransfer && event.dataTransfer.files.length) enqueue(event.dataTransfer.files);
   });
   fileInput.addEventListener('change', () => {
+    if (fileInput.files && fileInput.files.length) enterStage();
     enqueue(fileInput.files);
     fileInput.value = '';
   });

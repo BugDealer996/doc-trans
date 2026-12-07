@@ -1,36 +1,34 @@
 /**
- * Wabi-style splash: one full-screen glass lens refracts the real scene.
- * Swiping collapses the lens toward the centre; text scales/fades with it;
- * after it settles, refracted photos float up from the lens mouth.
- *
- * Algorithm reference: sforsethi/Wabi-Intro (SwiftUI + Metal).
+ * Wabi-style 开场：WebGL 液态玻璃球，上划收拢。
+ * 球面折射 / 色散 / 彩虹边由 liquid-glass.js 的 fragment shader 逐像素完成；
+ * 这里只负责：球心半径插值、交互弹簧、跟手磁吸手势、加号入口定位。
+ * Algorithm reference: sforsethi/Wabi-Intro (SwiftUI + Metal),
+ *                     aaaa-zhen/glsl-playground (MIT) liquid-glass.
  */
 (function () {
   const intro = document.getElementById('intro');
   if (!intro) return;
-  // 手机上传页用手动模式：上划收拢后由外部决定何时进入，不自动跳过。
   const options = window.WBIntroOptions || {};
   const manual = options.manual === true;
-  const scene = document.getElementById('introScene');
-  const rim = document.getElementById('introRim');
-  const body = document.getElementById('introLensBody');
-  const refract = document.getElementById('introLensRefract');
-  const lensText = document.getElementById('introLensContent');
-  const spectrum = document.getElementById('introSpectrum');
-  const copy = document.getElementById('introCopy');
-  const meet = document.getElementById('introMeet');
-  const enter = document.getElementById('introEnter');
-  const floaters = document.getElementById('introFloaters');
+  const plus = document.getElementById('lensPlus');
 
-  // 与 Metal shader 同一套参数：1.45s response / 0.94 damping 的交互弹簧
-  const RESPONSE = 1.45;
-  const DAMPING = 0.94;
+  // 交互弹簧：稍快响应 + 高阻尼，吸附顺滑不回弹抖动
+  const RESPONSE = 1.15;
+  const DAMPING = 1.0;
   const OMEGA = (2 * Math.PI) / RESPONSE;
   const K = OMEGA * OMEGA;
   const C = 2 * OMEGA * DAMPING;
 
-  const lens = window.WBLens && window.WBLens.create
-    ? window.WBLens.create(refract, { refraction: 1.25, collapsedRadius: 68 })
+  // 文案：优先用 i18n，兜底中文（liquid-glass 画布里绘制）
+  const T = (k, fallback) => {
+    try { return window.WBText ? window.WBText(k) : fallback; } catch (e) { return fallback; }
+  };
+  const glass = window.WBLiquidGlass && window.WBLiquidGlass.create
+    ? window.WBLiquidGlass.create(document.getElementById('lgCanvas'), {
+        copyLines: [T('intro_line1', '一个全新的'), T('intro_line2', '文件传输方式。')],
+        meet: T('intro_meet', '认识 Feed。'),
+        meetSub: T('intro_meet_sub', '第一个个人文件平台。'),
+      })
     : null;
 
   let progress = 0;
@@ -39,8 +37,6 @@
   let leaving = false;
   let settledAt = 0;
   let completed = false;
-  let floatersStarted = false;
-  let floaterAt = 0;
   let lastFrame = performance.now();
   let raf = 0;
 
@@ -48,100 +44,38 @@
     target = Math.max(0, Math.min(1, value));
   }
 
-  function paint(s) {
-    if (!s) return;
-    const d = s.radius * 2;
-    // 折射层：与本体同圆，等比缩放不压扁
-    if (refract) {
-      refract.style.width = d.toFixed(1) + 'px';
-      refract.style.height = d.toFixed(1) + 'px';
-      refract.style.left = s.cx.toFixed(1) + 'px';
-      refract.style.top = s.cy.toFixed(1) + 'px';
-      refract.style.transform = 'translate(-50%,-50%)';
-    }
-    // 玻璃球本体
-    if (body) {
-      body.style.width = d.toFixed(1) + 'px';
-      body.style.height = d.toFixed(1) + 'px';
-      body.style.left = s.cx.toFixed(1) + 'px';
-      body.style.top = s.cy.toFixed(1) + 'px';
-      body.style.transform = 'translate(-50%,-50%)';
-      // 展开态也要显出淡淡的大玻璃穹顶，收拢后逐渐变实
-      body.style.opacity = (0.55 + 0.45 * Math.min(1, Math.max(0, (progress - 0.1) / 0.6))).toFixed(3);
-    }
-    // 透镜边缘：左侧蓝、右侧红的多色散环
-    if (rim) {
-      rim.style.width = d.toFixed(1) + 'px';
-      rim.style.height = d.toFixed(1) + 'px';
-      rim.style.left = s.cx.toFixed(1) + 'px';
-      rim.style.top = s.cy.toFixed(1) + 'px';
-      rim.style.transform = 'translate(-50%,-50%)';
-    }
-    // 文案交接：开场标语在大球面覆盖时淡出，收拢后由新标语接替，
-    // 二者不会同时出现（参考视频 3.5s → 4.5s 的交换）。
-    if (lensText) lensText.style.opacity = '0';
-    // 底部彩虹带在浮起图片出现后浮现（参考视频 8s 后）
-    if (spectrum) {
-      const t = floatersStarted ? Math.min(1, (performance.now() - floaterAt) / 900) : 0;
-      spectrum.style.opacity = (t * 0.72).toFixed(3);
-    }
-    // 文案随上划同步改变大小与颜色（参考视频 2-4s 的变化）
-    if (copy) {
-      const g = Math.min(1, progress / 0.55);
-      const scale = 1 - 0.13 * g;
-      copy.style.transform = 'scale(' + scale.toFixed(3) + ')';
-      copy.style.opacity = Math.max(0, 1 - progress * 2.4).toFixed(3);
-      const c = Math.round(31 + 150 * g);
-      copy.style.color = 'rgb(' + c + ',' + c + ',' + Math.min(255, 68 + 150 * g) + ')';
-    }
-    if (meet) {
-      // 大球面覆盖屏幕时标语已在球内（会被球面真实折射放大），
-      // 透镜收拢后自然落到小球下方
-      const show = Math.max(0, Math.min(1, (progress - 0.46) / 0.24));
-      meet.style.opacity = show.toFixed(3);
-      meet.style.transform = 'translateY(' + ((1 - show) * 10).toFixed(1) + 'px)';
-    }
-    if (enter) enter.style.opacity = Math.max(0, 1 - progress * 5).toFixed(3);
+  // 球心从屏幕底下方升到中央，半径从覆盖全屏缩到小球
+  function state(p, W, H) {
+    const expanded = Math.max(W * 1.08, 220);
+    const collapsed = 68;
+    const radius = expanded + (collapsed - expanded) * p;
+    const ex = W / 2;
+    const ey = H + expanded * 0.58;
+    const ccx = W / 2;
+    const ccy = H / 2 - 92;
+    return {
+      cx: ex + (ccx - ex) * p,
+      cy: ey + (ccy - ey) * p,
+      radius: radius,
+    };
   }
 
-  function spawnFloaters() {
-    if (floatersStarted || !floaters || !window.WBBubbles) return;
-    floatersStarted = true;
-    floaterAt = performance.now();
-    const picks = [0, 1, 2, 4, 5, 6, 7, 9, 15, 17, 19, 23, 27, 28, 29, 30];
-    const imgs = picks.map((i) => window.WBBubbles.textures[i]).filter(Boolean);
-    const rect = scene.getBoundingClientRect();
-    imgs.forEach((src, i) => {
-      const el = document.createElement('div');
-      el.className = 'intro-floater';
-      el.style.backgroundImage = 'url("' + src + '")';
-      const size = 40 + Math.random() * 46;
-      el.style.width = size + 'px';
-      el.style.height = size + 'px';
-      floaters.appendChild(el);
-      // 参考：从中心小球口涌出，向上收拢成顶部一簇，而不是水平铺开
-      const spread = (i / imgs.length - 0.5) * 2;
-      // 横向铺开更宽，形成参考里的顶部云团而不是一条竖线
-      const drift = spread * rect.width * (0.3 + Math.random() * 0.16);
-      const rise = rect.height * (0.24 + Math.random() * 0.12);
-      // 真实浮力：初速快、逐渐减速；上浮中轻微摆动；到顶部后悬停再淡出
-      const sway = (12 + Math.random() * 18) * (Math.random() < 0.5 ? -1 : 1);
-      const swayBack = -sway * 0.45;
-      el.animate([
-        { transform: 'translate(-50%,-50%) translate(0,0) scale(.32)', opacity: 0, offset: 0 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.12).toFixed(1) + 'px,' + (-rise * 0.1).toFixed(1) + 'px) scale(.62)', opacity: .95, offset: 0.1 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.5 + sway).toFixed(1) + 'px,' + (-rise * 0.52).toFixed(1) + 'px) scale(.94)', opacity: 1, offset: 0.34 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 0.82 + swayBack).toFixed(1) + 'px,' + (-rise * 0.84).toFixed(1) + 'px) scale(1)', opacity: 1, offset: 0.6 },
-        { transform: 'translate(-50%,-50%) translate(' + drift.toFixed(1) + 'px,' + (-rise).toFixed(1) + 'px) scale(1)', opacity: .96, offset: 0.82 },
-        { transform: 'translate(-50%,-50%) translate(' + (drift * 1.02).toFixed(1) + 'px,' + (-rise * 1.03).toFixed(1) + 'px) scale(.94)', opacity: 0 },
-      ], {
-        duration: 7200 + i * 210,
-        delay: i * 165,
-        iterations: Infinity,
-        // 先快后慢，模拟浮力克服重力后的终端速度
-        easing: 'cubic-bezier(.16,.66,.32,1)',
-      });
-    });
+  function paint() {
+    // 文字随上划做大小/颜色/透明度变化，由 shader 画布渲染
+    intro.style.setProperty('--p', progress.toFixed(4));
+    if (glass) {
+      const g = glass.state();
+      const s = state(progress, g.w / g.dpr, g.h / g.dpr);
+      glass.render(progress, s);
+      // 加号浮在收拢后的球心；收拢后期才显现
+      if (plus) {
+        const showA = Math.max(0, Math.min(1, (progress - 0.82) / 0.16));
+        plus.style.left = s.cx.toFixed(1) + 'px';
+        plus.style.top = s.cy.toFixed(1) + 'px';
+        plus.style.opacity = showA.toFixed(3);
+        plus.style.pointerEvents = showA > 0.6 ? 'auto' : 'none';
+      }
+    }
   }
 
   function leave() {
@@ -151,7 +85,6 @@
     intro.classList.add('leaving');
     setTimeout(() => {
       intro.classList.add('gone');
-      if (lens) lens.setEnabled(false);
       cancelAnimationFrame(raf);
       if (typeof options.onEnter === 'function') options.onEnter();
       window.dispatchEvent(new CustomEvent('wabi:enter'));
@@ -172,48 +105,55 @@
       progress += (1 - progress) * Math.min(1, dt * 7);
     }
 
-    const s = lens ? lens.apply(progress) : null;
-    if (s) paint(s);
+    paint();
 
     if (progress > 0.985 && !settledAt) settledAt = now;
-    if (settledAt && now - settledAt > 1500) spawnFloaters();
-    if (manual && settledAt && !completed && !leaving && now - settledAt > 700) {
-      // 手机端：透镜收拢到中央稍作停留即完成进入，随后由 wabi:enter 切到上传界面
+    if (manual && settledAt && !completed && !leaving && now - settledAt > 260) {
+      // 手机端：收拢到中央后停住，玻璃球 + 加号即为上传入口
       completed = true;
-      leave();
+      document.body.classList.add('intro-settled');
     } else if (!manual && settledAt && !completed && !leaving && now - settledAt > 4600) {
       completed = true;
       leave();
     }
   }
 
-  // 拖拽：以屏幕高度的 48% 作为完整行程，上划为收拢
+  // 拖拽：直接跟手 + 松手磁吸。没过半回弹到底部，过半/快速上滑吸附到中间。
   let dragStart = null;
   let startProgress = 0;
   let startY = 0;
+  let lastDragY = 0;
+  let lastDragAt = 0;
+  let dragVel = 0;
+  const TRAVEL = () => Math.max(1, window.innerHeight * 0.5);
+
   function down(y) {
-    if (leaving) return;
+    if (leaving || completed) return;
     dragStart = y;
     startY = y;
     startProgress = progress;
+    lastDragY = y;
+    lastDragAt = performance.now();
+    dragVel = 0;
   }
   function move(y) {
-    if (leaving || dragStart === null) return;
-    const travel = Math.max(1, window.innerHeight * 0.48);
-    setTarget(startProgress - (y - startY) / travel);
-    // 已经进入完成态后继续上划 = 进入应用
-    if (settledAt && y < startY - 8) leave();
+    if (leaving || completed || dragStart === null) return;
+    const now = performance.now();
+    const dt = Math.max(12, now - lastDragAt) / 1000;
+    const inst = Math.max(-3, Math.min(3, (lastDragY - y) / TRAVEL() / dt));
+    dragVel = dragVel * 0.6 + inst * 0.4;
+    lastDragY = y;
+    lastDragAt = now;
+    const raw = startProgress - (y - startY) / TRAVEL();
+    progress = raw > 1 ? 1 + (raw - 1) * 0.32 : raw < 0 ? raw * 0.32 : raw;
+    target = progress;
+    velocity = dragVel;
   }
   function up(y) {
-    if (leaving || dragStart === null) return;
-    const dy = startY - (y || startY);
-    // 超过 14% 屏高或已过半自动吸附到终点，否则回弹
-    setTarget(dy > window.innerHeight * 0.14 || progress > 0.5 ? 1 : 0);
+    if (leaving || completed || dragStart === null) return;
+    const projected = progress + Math.max(0, dragVel) * 0.09;
+    setTarget(projected > 0.52 ? 1 : 0);
     dragStart = null;
-  }
-  function spawnFloatersReset() {
-    if (floaters) { floaters.innerHTML = ''; }
-    floatersStarted = false;
   }
 
   window.addEventListener('touchstart', (e) => {
@@ -231,19 +171,19 @@
   window.addEventListener('mousedown', (e) => down(e.clientY));
   window.addEventListener('mousemove', (e) => { if (dragStart !== null) move(e.clientY); });
   window.addEventListener('mouseup', (e) => up(e.clientY));
+  let wheelAccum = 0;
   window.addEventListener('wheel', (e) => {
-    if (leaving) return;
-    if (e.deltaY < -4) setTarget(1);
-    else if (e.deltaY > 4) setTarget(0);
+    if (leaving || completed) return;
+    wheelAccum += e.deltaY;
+    if (wheelAccum < -14) { setTarget(1); wheelAccum = 0; }
+    else if (wheelAccum > 14) { setTarget(0); wheelAccum = 0; }
   }, { passive: true });
 
-  if (enter) enter.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
-
-  // 供上传页手动驱动：上划收拢由外部手势进度推进，进入由 leave() 完成
   window.WBIntro = {
     leave: leave,
     setTarget: setTarget,
     isManual: manual,
+    hasGlass: !!glass,
   };
 
   raf = requestAnimationFrame(frame);

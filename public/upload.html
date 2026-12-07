@@ -4,47 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Feed · 上传文件</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208u&sharecode=B62JPKXKBW" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261210c&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261208u&sharecode=B62JPKXKBW" />
+  <link rel="stylesheet" href="/styles.css?v=20261210c&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img class="logo" src="/favicon.svg?v=20261208u&sharecode=B62JPKXKBW" alt="" />
+        <img class="logo" src="/favicon.svg?v=20261210c&sharecode=B62JPKXKBW" alt="" />
         <span data-i18n="brand">Feed</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
 
     <main id="uploadMain" class="stage-intro">
-      <!-- 开场：整屏玻璃透镜折射真实内容（Wabi 同款算法），上划收拢进入 -->
+      <!-- 开场：WebGL shader 逐像素球面折射 + 色散（Wabi 同款），上划收拢进入 -->
       <div class="intro" id="intro">
-        <div class="intro-scene" id="introScene">
-          <div class="intro-copy" id="introCopy">
-            <span data-i18n="intro_line1">一个全新的</span>
-            <span data-i18n="intro_line2">文件传输方式。</span>
-          </div>
-          <div class="intro-meet" id="introMeet">
-            <strong data-i18n="intro_meet">认识 Feed。</strong>
-            <span data-i18n="intro_meet_sub">第一个个人文件平台。</span>
-          </div>
-          <div class="intro-floaters" id="introFloaters" aria-hidden="true"></div>
-        </div>
-        <div class="intro-lens-refract" id="introLensRefract" aria-hidden="true"></div>
-        <div class="intro-lens-body" id="introLensBody" aria-hidden="true">
-          <div class="intro-lens-content" id="introLensContent"><strong data-i18n="intro_meet">认识 Feed。</strong></div>
-          <div class="intro-lens-caustic"></div>
-        </div>
-        <div class="intro-rim" id="introRim" aria-hidden="true"></div>
-        <div class="intro-spectrum" id="introSpectrum" aria-hidden="true"></div>
-      </div>
-
-      <!-- 玻璃气泡场：上划不断冒出新的玻璃文件 -->
-      <div class="bubble-field" id="bubbleField" aria-hidden="true">
-        <canvas class="refract-canvas" id="refractCanvas"></canvas>
+        <canvas class="lg-canvas" id="lgCanvas" aria-hidden="true"></canvas>
+        <!-- 加号：收拢后浮在玻璃球中心的上传入口，位置由 intro.js 跟随球心 -->
+        <button class="lens-plus" id="lensPlus" type="button" aria-label="选择文件">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12v24M12 24h24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
+        </button>
       </div>
 
       <section class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
@@ -101,17 +83,15 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
   <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/motion.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/ui.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/bubbles.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/refract.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/lens.js?v=20261208u&sharecode=B62JPKXKBW"></script>
+  <script src="/i18n.js?v=20261210c&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261210c&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261210c&sharecode=B62JPKXKBW"></script>
+  <script src="/liquid-glass.js?v=20261210c&sharecode=B62JPKXKBW"></script>
   <script>
-    // 手机端：透镜手动进入，上划收拢后由 intro 派发 wabi:enter
+    // 手机端：shader 玻璃球手动进入，上划收拢后停在球 + 加号
     window.WBIntroOptions = { manual: true };
   </script>
-  <script src="/intro.js?v=20261208u&sharecode=B62JPKXKBW"></script>
-  <script src="/upload.js?v=20261208u&sharecode=B62JPKXKBW"></script>
+  <script src="/intro.js?v=20261210c&sharecode=B62JPKXKBW"></script>
+  <script src="/upload.js?v=20261210c&sharecode=B62JPKXKBW"></script>
 </body>
 </html>
