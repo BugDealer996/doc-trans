@@ -85,44 +85,26 @@
     '  col.g = texture2D(iBg, suvG).g;',
     '  col.b = texture2D(iBg, suvB).b;',
 
-    // 极轻的玻璃体积吸收：中心保持完全通透
-    '  col = mix(col, col * vec3(0.988, 0.994, 1.004), 0.20 + 0.18 * (1.0 - rz));',
+    // 极轻的玻璃体积吸收：中心完全通透，只在边缘微微偏冷
+    '  col = mix(col, col * vec3(0.992, 0.996, 1.002), 0.18 + 0.14 * (1.0 - rz));',
 
-    // 菲涅尔反射：掠射角反射更强，但只保留很薄的自然亮边
+    // 菲涅尔：只保留极薄的自然亮边，不画厚圈
     '  float F = 0.04 + 0.96 * pow(1.0 - rz, 5.0);',
     '  vec3 N = vec3(dir, rz);',
-    '  vec3 sky = vec3(1.0);',
-    '  col = mix(col, sky, F * 0.26);',
+    '  col = mix(col, vec3(1.0), F * 0.10);',
 
-    // 自然光影：主光从上方打下，球面顶端形成一枚柔和高光；
-    // 底部不画阴影，改成光线从下方透进玻璃的淡亮心。
-    '  vec3 L = normalize(vec3(0.08 * sin(uTime * 0.35), 0.85 + 0.05 * cos(uTime * 0.27), 0.55));',
+    // 主光从上方打下：顶端是宽而柔的白光，不是一枚硬高光点
+    '  vec3 L = normalize(vec3(0.06 * sin(uTime * 0.30), 0.92, 0.42));',
     '  float hl = max(dot(reflect(-L, N), vec3(0.0, 0.0, 1.0)), 0.0);',
-    '  col += vec3(1.0) * pow(hl, 80.0) * 0.55;',
-    '  col += vec3(1.0) * pow(hl, 16.0) * 0.03;',
-    // 只在右下留一道很淡的接触阴影，与开场那颗球的光影一致
-    '  float ao = smoothstep(0.40, 1.0, r) * smoothstep(-0.2, 0.9, -dir.y + dir.x * 0.5);',
-    '  col *= 1.0 - ao * 0.055;',
-    '  float bottomLight = smoothstep(0.15, 0.95, -dir.y) * (1.0 - smoothstep(0.30, 0.98, r));',
-    '  col += vec3(1.0) * bottomLight * 0.045;',
+    '  col += vec3(1.0) * pow(hl, 56.0) * 0.16;',
+    '  float topSoft = smoothstep(0.05, 0.75, dir.y) * (1.0 - smoothstep(0.35, 0.98, r));',
+    '  col += vec3(1.0) * topSoft * 0.035;',
 
-    // 开场保留少量 Wabi 风格色散弧；上传页静态球完全关闭装饰，只留自然光影
-    '  float deco = 1.0 - uPlain;',
-    '  float topArc = smoothstep(0.15, 0.95, -dir.y) * pow(1.0 - rz, 0.55);',
-    '  float arcWin = smoothstep(0.05, 0.3, uProgress) * (1.0 - smoothstep(0.55, 0.85, uProgress));',
-    '  col += vec3(0.36, 0.82, 1.0) * topArc * arcWin * 0.45 * deco;',
-
-    '  float bottom = smoothstep(-0.1, 0.9, dir.y);',
-    '  float rimBand = smoothstep(0.62, 0.98, r) * (1.0 - smoothstep(0.985, 1.0, r));',
-    '  float dispWin = smoothstep(0.45, 0.8, uProgress);',
-    '  vec3 rainbow = film(atan(c.y, c.x), r);',
-    '  col += rainbow * rimBand * bottom * dispWin * 0.36 * deco;',
-    '  float innerBand = smoothstep(0.35, 0.85, r) * (1.0 - smoothstep(0.85, 0.98, r)) * bottom;',
-    '  col += rainbow * innerBand * dispWin * 0.10 * deco;',
-
-    // 玻璃厚度造成的极淡内圈暗边
-    '  float edgeDark = mix(1.0, mix(0.90, 1.0, uPlain), 1.0 - smoothstep(0.0, 0.35, uProgress));',
-    '  col *= mix(edgeDark, 1.0, smoothstep(1.0, 0.78, r));',
+    // 底部一抹柔和的接触灰，光从下方透进玻璃；没有任何彩虹环
+    '  float ao = smoothstep(0.30, 0.98, r) * smoothstep(-0.35, 0.85, -dir.y + dir.x * 0.25);',
+    '  col *= 1.0 - ao * 0.085;',
+    '  float bottomLight = smoothstep(0.20, 0.95, -dir.y) * (1.0 - smoothstep(0.35, 0.98, r));',
+    '  col += vec3(1.0) * bottomLight * 0.025;',
 
     // 边缘抗锯齿
     '  float aa = smoothstep(1.0, 0.982, r);',

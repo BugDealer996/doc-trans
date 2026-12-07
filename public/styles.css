@@ -19,7 +19,7 @@ body {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: #fff;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 
 /* 通用品牌（桌面与上传页共用） */
@@ -185,8 +185,14 @@ body.upload-page {
 }
 .upload-page .page { position: relative; z-index: 1; max-width: 460px; min-height: 100vh; margin: 0 auto; padding: 0 0 40px; background: transparent; box-shadow: none; display: flex; flex-direction: column; }
 /* 上传阶段直接沿用 shader 开场作为背景：DOM 只负责文字、加号和文件列表 */
-.intro-as-bg .intro { z-index: 0; pointer-events: none; }
-.intro-as-bg .page { pointer-events: none; }
+/* 上传后：球与文案留在文档流里，页面滚动时跟着一起上去（不再钉死在视口压住文件） */
+.intro-as-bg .intro {
+  position: absolute; inset: 0 0 auto 0;
+  height: 100vh; height: 100svh;
+  z-index: 0; pointer-events: none;
+  touch-action: pan-y; /* 让页面能原生上划，球随文档一起上去 */
+}
+/* 上传后整页恢复可交互，页面能正常上划滚动；球在文档流里随滚动一起上去 */
 .intro-as-bg .lens-plus, .intro-as-bg .folder { pointer-events: auto; }
 .stage-ready .uploader { display: none; }
 .upload-page .topbar { display: none; }
