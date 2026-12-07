@@ -57,11 +57,13 @@
     '  float r2 = dot(p,p);',
     '  if(r2 > 1.0) discard;',
     '  float nz = sqrt(max(0.0, 1.0 - r2));',
-    // 折射：球心附近几乎不偏折，边缘向球心收缩采样（会折进邻居球）
-    '  float k = (1.0 - nz) * 0.78;',
-    '  vec2 pR = p * (1.0 - k * 0.86);',
-    '  vec2 pG = p * (1.0 - k);',
-    '  vec2 pB = p * (1.0 - k * 1.14);',
+    // 真实玻璃球成像：中心近似直通，越靠边缘越把背后的景象倒转、压缩折进来。
+    // 用「镜像采样」让每颗球都能看到邻居的倒像，白底上也能明显看出折射。
+    '  float k = (1.0 - nz);',
+    '  float inv = mix(1.0, -0.72, smoothstep(0.18, 0.92, r2));',
+    '  vec2 pR = p * inv * (1.0 - k * 0.20) * 1.06;',
+    '  vec2 pG = p * inv;',
+    '  vec2 pB = p * inv * (1.0 + k * 0.20) * 0.94;',
     '  vec2 uvR = (uCenterPx + pR * uRadiusPx) / uRes;',
     '  vec2 uvG = (uCenterPx + pG * uRadiusPx) / uRes;',
     '  vec2 uvB = (uCenterPx + pB * uRadiusPx) / uRes;',
