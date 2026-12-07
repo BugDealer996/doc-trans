@@ -137,8 +137,6 @@
       const data = await res.json();
       roomId = data.id;
       $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
-      const code = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
-      $('roomCode').textContent = code;
       $('liveText').textContent = window.WBText('live_online');
       $('livePill').classList.remove('dead');
       $('qrCard').style.opacity = '1';
@@ -176,7 +174,6 @@
   }
 
   $('copyBtn').addEventListener('click', copyLink);
-  $('roomCode').addEventListener('click', copyLink);
 
   if (window.matchMedia('(hover: hover)').matches) {
     const card = $('qrCard');

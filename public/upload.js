@@ -9,8 +9,8 @@
   function showExpired() {
     $('uploadMain').hidden = true;
     $('expired').hidden = false;
-    document.querySelector('.upload-top .status').classList.add('dead');
-    document.querySelector('.upload-top .status span').textContent = window.WBText('live_dead');
+    document.querySelector('.topbar .status').classList.add('dead');
+    document.querySelector('.topbar .status span').textContent = window.WBText('live_dead');
   }
 
   if (!roomId) return showExpired();

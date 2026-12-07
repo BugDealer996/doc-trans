@@ -75,7 +75,7 @@ body {
 }
 .qr-stage img { display: block; width: 100%; height: 100%; }
 
-.room-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.room-row { display: flex; align-items: center; justify-content: center; margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 .room-code { display: block; margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 1.4px; cursor: pointer; }
 .room-code:hover { color: var(--blue); }
 
