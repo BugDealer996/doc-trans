@@ -288,12 +288,6 @@
     fileInput.value = '';
   });
 
-  $('appsBtn').addEventListener('click', () => fileInput.click());
-  $('cameraBtn').addEventListener('click', () => $('cameraInput').click());
-  $('cameraInput').addEventListener('change', () => {
-    enqueue($('cameraInput').files);
-    $('cameraInput').value = '';
-  });
   $('sendBtn').addEventListener('click', sendPending);
 
   let folderAnimating = false;
