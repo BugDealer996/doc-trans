@@ -1,6 +1,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
+  const rawCode = new URLSearchParams(location.search).get('sharecode') || '';
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
+  const api = (url) => url + (sharecode ? (url.includes('?') ? '&' : '?') + 'sharecode=' + encodeURIComponent(sharecode) : '');
 
   let roomId = null;
   let known = new Set();
@@ -20,7 +23,7 @@
   }
 
   function downloadUrl(file) {
-    return `/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}/download`;
+    return api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}/download`);
   }
 
   function render(files) {
@@ -61,7 +64,7 @@
       remove.title = '删除 ' + file.name;
       remove.appendChild(makeSvg(TRASH_ICON));
       remove.addEventListener('click', async () => {
-        const res = await fetch(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}`, { method: 'DELETE' });
+        const res = await fetch(api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}`), { method: 'DELETE' });
         if (res.ok) {
           window.WBToast('已移除 ' + file.name);
           poll();
@@ -88,7 +91,7 @@
   async function poll() {
     if (!roomId || dead) return;
     try {
-      const res = await fetch(`/api/rooms/${roomId}/files`, { cache: 'no-store' });
+      const res = await fetch(api(`/api/rooms/${roomId}/files`), { cache: 'no-store' });
       if (res.status === 410) return fatal('房间已销毁，请刷新页面重新开始');
       if (!res.ok) return;
       const data = await res.json();
@@ -107,7 +110,7 @@
 
   function ping() {
     if (!roomId || dead) return;
-    fetch(`/api/rooms/${roomId}/ping`, { method: 'POST', cache: 'no-store' }).catch(() => {});
+    fetch(api(`/api/rooms/${roomId}/ping`), { method: 'POST', cache: 'no-store' }).catch(() => {});
   }
 
   async function init() {
@@ -117,11 +120,11 @@
     known = new Set();
     currentFiles = [];
     try {
-      const res = await fetch('/api/rooms', { method: 'POST', cache: 'no-store' });
+      const res = await fetch(api('/api/rooms'), { method: 'POST', cache: 'no-store' });
       if (!res.ok) throw new Error('create failed');
       const data = await res.json();
       roomId = data.id;
-      $('qrImg').src = `/api/rooms/${roomId}/qr.svg?t=${Date.now()}`;
+      $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
       $('roomCode').textContent = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
       $('liveText').textContent = '房间在线';
       $('livePill').classList.remove('dead');
@@ -140,7 +143,7 @@
 
   $('copyBtn').addEventListener('click', async () => {
     if (!roomId) return;
-    const link = location.origin + '/u/' + roomId;
+    const link = location.origin + '/u/' + roomId + (sharecode ? '?sharecode=' + encodeURIComponent(sharecode) : '');
     try {
       await navigator.clipboard.writeText(link);
       window.WBToast('链接已复制');
@@ -166,13 +169,13 @@
   $('destroyBtn').addEventListener('click', async () => {
     if (!roomId || dead) return;
     if (!window.confirm('确定销毁这个房间吗？里面的文件会被立即删除。')) return;
-    await fetch(`/api/rooms/${roomId}/close`, { method: 'POST' }).catch(() => {});
+    await fetch(api(`/api/rooms/${roomId}/close`), { method: 'POST' }).catch(() => {});
     fatal('房间已销毁');
   });
 
   window.addEventListener('pagehide', () => {
     if (roomId && !dead) {
-      navigator.sendBeacon(`/api/rooms/${roomId}/close`, new Blob([''], { type: 'text/plain' }));
+      navigator.sendBeacon(api(`/api/rooms/${roomId}/close`), new Blob([''], { type: 'text/plain' }));
     }
   });
 

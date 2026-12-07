@@ -79,18 +79,20 @@ function requireRoom(req, res, next) {
 
 /* ---------- API ---------- */
 
-app.post('/api/rooms', async (_req, res) => {
+app.post('/api/rooms', async (req, res) => {
   let id;
   do {
     id = crypto.randomBytes(9).toString('base64url');
   } while (rooms.has(id));
+  const rawCode = typeof req.query.sharecode === 'string' ? req.query.sharecode : '';
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
   try {
     await fsp.mkdir(roomDir(id), { recursive: true });
   } catch (err) {
     console.error('create room failed', err);
     return res.status(500).json({ error: 'create_failed' });
   }
-  rooms.set(id, { id, files: [], createdAt: Date.now(), lastSeen: Date.now() });
+  rooms.set(id, { id, sharecode, files: [], createdAt: Date.now(), lastSeen: Date.now() });
   res.json({ id, ttl: ROOM_TTL_MS });
 });
 
@@ -107,7 +109,8 @@ app.post('/api/rooms/:id/close', requireRoom, async (req, res) => {
 
 app.get('/api/rooms/:id/qr.svg', requireRoom, async (req, res) => {
   try {
-    const target = `${baseUrl(req)}/u/${req.room.id}`;
+    const suffix = req.room.sharecode ? '?sharecode=' + encodeURIComponent(req.room.sharecode) : '';
+    const target = `${baseUrl(req)}/u/${req.room.id}${suffix}`;
     const svg = await QRCode.toString(target, {
       type: 'svg',
       errorCorrectionLevel: 'M',

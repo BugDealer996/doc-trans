@@ -2,6 +2,9 @@
   const $ = (id) => document.getElementById(id);
   const match = location.pathname.match(/\/u\/([A-Za-z0-9_-]+)\/?$/);
   const roomId = match ? match[1] : null;
+  const rawCode = new URLSearchParams(location.search).get('sharecode') || '';
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
+  const api = (url) => url + (sharecode ? (url.includes('?') ? '&' : '?') + 'sharecode=' + encodeURIComponent(sharecode) : '');
 
   function showExpired() {
     $('uploadMain').hidden = true;
@@ -12,7 +15,7 @@
 
   if (!roomId) return showExpired();
 
-  fetch(`/api/rooms/${roomId}`, { cache: 'no-store' })
+  fetch(api(`/api/rooms/${roomId}`), { cache: 'no-store' })
     .then((res) => { if (!res.ok) throw new Error('gone'); return res.json(); })
     .then((data) => {
       $('roomTag').textContent = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
@@ -56,7 +59,7 @@
     form.append('files', file, file.name);
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/rooms/${roomId}/upload`);
+    xhr.open('POST', api(`/api/rooms/${roomId}/upload`));
 
     xhr.upload.onprogress = (event) => {
       if (!event.lengthComputable) return;
