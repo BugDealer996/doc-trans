@@ -16,13 +16,37 @@
   ];
   const WEIGHT_SUM = WEIGHTS.reduce((a, b) => a + b, 0);
 
-  function randomTexture() {
-    let r = Math.random() * WEIGHT_SUM;
+  // 最近用过的纹理：连续冒出的球尽量不重复同一张图片
+  const RECENT = [];
+  const RECENT_MAX = 16;
+
+  function randomIndex() {
+    const candidates = [];
+    let sum = 0;
     for (let i = 0; i < WEIGHTS.length; i += 1) {
-      r -= WEIGHTS[i];
-      if (r <= 0) return TEXTURES[i];
+      if (WEIGHTS[i] <= 0 || RECENT.indexOf(i) >= 0) continue;
+      candidates.push(i);
+      sum += WEIGHTS[i];
     }
-    return TEXTURES[TEXTURES.length - 1];
+    // 候选不足时回退到全部可用纹理，避免死循环
+    if (!candidates.length) {
+      for (let i = 0; i < WEIGHTS.length; i += 1) {
+        if (WEIGHTS[i] > 0) { candidates.push(i); sum += WEIGHTS[i]; }
+      }
+    }
+    let r = Math.random() * sum;
+    let pick = candidates[candidates.length - 1];
+    for (let k = 0; k < candidates.length; k += 1) {
+      r -= WEIGHTS[candidates[k]];
+      if (r <= 0) { pick = candidates[k]; break; }
+    }
+    RECENT.push(pick);
+    while (RECENT.length > RECENT_MAX) RECENT.shift();
+    return pick;
+  }
+
+  function randomTexture() {
+    return TEXTURES[randomIndex()];
   }
 
   function rectOrigin(field, originEl) {
@@ -113,7 +137,8 @@
       el.style.height = fullSize + 'px';
       const core = document.createElement('div');
       core.className = 'bubble-core';
-      const texture = randomTexture();
+      const texIndex = randomIndex();
+      const texture = TEXTURES[texIndex];
       core.style.backgroundImage = 'url("' + texture + '")';
       // 相邻玻璃球的倒影层：彼此靠近时会把对方折射进自己内部
       const echoes = [];
@@ -131,7 +156,7 @@
 
       const b = {
         texture: texture,
-        texIndex: TEXTURES.indexOf(texture),
+        texIndex: texIndex,
         echoes: echoes,
         sheen: sheen,
         el: el,
