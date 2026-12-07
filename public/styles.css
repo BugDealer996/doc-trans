@@ -666,8 +666,8 @@ body.upload-page {
 .queue li.fail .q-state { color: #dc2626; cursor: pointer; }
 .queue li.fail .q-state::before { background: #dc2626; }
 .queue .q-note {
-  width: 100%; margin-top: 11px; border: 1px solid rgba(226,232,247,.9); border-radius: 10px;
-  padding: 9px 12px; font: inherit; font-size: 16px; color: var(--ink);
+  display: block; width: 100%; max-width: 300px; margin-top: 11px; border: 1px solid rgba(226,232,247,.9); border-radius: 10px;
+  padding: 9px 12px; font: inherit; font-size: 14px; color: var(--ink);
   background: rgba(255,255,255,.8); transition: border-color .18s, box-shadow .18s;
 }
 .queue .q-note::placeholder { font-size: 12px; }

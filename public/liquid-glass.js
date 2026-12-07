@@ -85,29 +85,28 @@
     '  col.g = texture2D(iBg, suvG).g;',
     '  col.b = texture2D(iBg, suvB).b;',
 
-    // 极轻的玻璃体积吸收：中心完全通透，只在边缘微微偏冷
-    '  col = mix(col, col * vec3(0.992, 0.996, 1.002), 0.18 + 0.14 * (1.0 - rz));',
+    // 玻璃体：整颗球以乳白为主，只在底部透出一点点背景，绝不把四周光晕折射成彩边
+    '  float body = 1.0 - smoothstep(0.20, 1.0, r);',
+    '  col = mix(col, vec3(1.0), 0.58 + 0.32 * body);',
 
-    // 菲涅尔：只保留极薄的自然亮边，不画厚圈
+    // 菲涅尔：极薄的自然亮边，不画粗圈
     '  float F = 0.04 + 0.96 * pow(1.0 - rz, 5.0);',
     '  vec3 N = vec3(dir, rz);',
-    '  col = mix(col, vec3(1.0), F * 0.10);',
+    '  col = mix(col, vec3(1.0), F * 0.08);',
 
-    // 主光从上方打下：顶端是宽而柔的白光，不是一枚硬高光点
-    '  vec3 L = normalize(vec3(0.06 * sin(uTime * 0.30), 0.92, 0.42));',
+    // 主光从左上方打下：一枚柔和的小高光，不把光泽摊在整颗球顶部
+    '  vec3 L = normalize(vec3(0.12, 0.84, 0.52));',
     '  float hl = max(dot(reflect(-L, N), vec3(0.0, 0.0, 1.0)), 0.0);',
-    '  col += vec3(1.0) * pow(hl, 56.0) * 0.16;',
-    '  float topSoft = smoothstep(0.05, 0.75, dir.y) * (1.0 - smoothstep(0.35, 0.98, r));',
-    '  col += vec3(1.0) * topSoft * 0.035;',
+    '  col += vec3(1.0) * pow(hl, 26.0) * 0.16;',
 
-    // 底部一抹柔和的接触灰，光从下方透进玻璃；没有任何彩虹环
-    '  float ao = smoothstep(0.30, 0.98, r) * smoothstep(-0.35, 0.85, -dir.y + dir.x * 0.25);',
-    '  col *= 1.0 - ao * 0.085;',
-    '  float bottomLight = smoothstep(0.20, 0.95, -dir.y) * (1.0 - smoothstep(0.35, 0.98, r));',
-    '  col += vec3(1.0) * bottomLight * 0.025;',
+    // 底部一抹柔和透光，光从下方透进玻璃；没有任何彩虹环、没有厚阴影
+    '  float bottomLight = smoothstep(0.10, 0.90, -dir.y) * (1.0 - smoothstep(0.55, 1.0, r));',
+    '  col += vec3(1.0) * bottomLight * 0.04;',
+    '  float ao = smoothstep(0.55, 1.0, r) * smoothstep(-0.2, 0.9, -dir.y + dir.x * 0.3);',
+    '  col *= 1.0 - ao * 0.04;',
 
     // 边缘抗锯齿
-    '  float aa = smoothstep(1.0, 0.982, r);',
+    '  float aa = smoothstep(1.0, 0.985, r);',
     '  col = mix(outside, col, aa);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}',
@@ -190,8 +189,8 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
-      // 蓝粉散射光晕：收拢期增强，极淡雾状（参考是轻微渗透而非大色块）
-      const glow = plain ? 0 : Math.max(0, Math.min(1, (p - 0.45) * 2.0));
+      // 蓝粉散射光晕：参考动画里从大球阶段就有，收拢后更明显（不是淡到看不见）
+      const glow = plain ? 0 : (0.5 + 0.5 * Math.max(0, Math.min(1, p)));
       if (plain) {
         // 静态球：只用极淡的中性渐变作为可折射纹理，不引入彩色装饰。
         // shader 会把球外强制还原成纯白，所有光影都只从玻璃内部透出来。
@@ -202,10 +201,10 @@
         ctx.fillRect(0, 0, w, h);
       } else if (glow > 0) {
         const blobs = [
-          [0.14, 0.42, 0.44, 'rgba(120,205,255,0.07)'],
-          [0.87, 0.56, 0.42, 'rgba(255,168,205,0.065)'],
-          [0.50, 0.78, 0.48, 'rgba(150,205,255,0.055)'],
-          [0.78, 0.24, 0.34, 'rgba(190,170,255,0.05)'],
+          [0.13, 0.42, 0.46, 'rgba(120,200,255,0.42)'],
+          [0.88, 0.57, 0.44, 'rgba(255,165,205,0.40)'],
+          [0.50, 0.80, 0.50, 'rgba(150,210,255,0.36)'],
+          [0.79, 0.23, 0.36, 'rgba(190,170,255,0.34)'],
         ];
         blobs.forEach(([bx, by, br, col], i) => {
           // 极慢的环境光漂移，避免光影像贴图一样死板
@@ -279,7 +278,9 @@
       gl.uniform1f(U.uRadius, radius);
       gl.uniform1f(U.uProgress, p);
       gl.uniform1f(U.uRefract, plain ? 0.40 : 0.38);
-      gl.uniform1f(U.uAberr, plain ? 0.010 : 0.028);
+      // 收拢后的静态球完全关掉色散：强色散会把背景蓝粉光晕折射成球顶一圈青弧，
+      // 与参考动画那种整体乳白、通透的玻璃球不符；只在收拢过程中保留极淡色散。
+      gl.uniform1f(U.uAberr, plain ? 0.0 : 0.026 * (1.0 - p) * (1.0 - p));
       gl.uniform1f(U.uTime, (performance.now() / 1000));
       gl.uniform1f(U.uPlain, plain ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
