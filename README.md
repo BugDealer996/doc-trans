@@ -4,11 +4,13 @@
 
 ## 在线体验
 
+**项目介绍页（静态）**：[https://bugdealer996.github.io/doc-trans/](https://bugdealer996.github.io/doc-trans/) —— 页面上的「立即使用」会跳转到下面的在线实例。
+
 > **直接用，无需安装**：[https://scan-drop-gone.app.workbuddy.host/?sharecode=B62JPKXKBW](https://scan-drop-gone.app.workbuddy.host/?sharecode=B62JPKXKBW)
 
 电脑打开链接 → 页面出现二维码 → 手机扫码 → 选择文件（可附留言）发送 → 电脑端实时看到并下载。关闭电脑端页面后，房间和文件自动销毁。
 
-本仓库存放完整源码，供查阅与二次开发；上面是在线运行的实例。前端与后端是一体的——二维码由后端实时生成，文件列表靠轮询后端接口，因此需要通过在线实例使用，无法只靠 GitHub Pages 静态托管。
+本仓库存放完整源码与静态介绍页（`docs/`），供查阅与二次开发；上面是在线运行的实例。前端与后端是一体的——二维码由后端实时生成，文件列表靠轮询后端接口，因此**实际使用需要在线实例**，GitHub Pages 只承载静态介绍页。
 
 ## 特性
 
