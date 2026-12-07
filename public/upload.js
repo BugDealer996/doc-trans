@@ -18,8 +18,6 @@
   fetch(api(`/api/rooms/${roomId}`), { cache: 'no-store' })
     .then((res) => { if (!res.ok) throw new Error('gone'); return res.json(); })
     .then((data) => {
-      const room = roomId.toUpperCase().replace(/(.{4})/g, '$1 ').trim();
-      $('sendLede').textContent = window.WBText('send_lede', { room: room });
       if (data.count > 0) window.WBToast(window.WBText('toast_existing'));
     })
     .catch(showExpired);

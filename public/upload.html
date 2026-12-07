@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>丢文件进来 · Feed</title>
+  <title>Feed · 上传文件</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=20261207g" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
@@ -21,9 +21,7 @@
 
     <main id="uploadMain">
       <section class="panel upload-panel" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
-        <span class="label" data-i18n="send_kicker">SEND A FILE</span>
         <h1 data-i18n="upload_title">把文件丢进来</h1>
-        <p class="caption" id="sendLede" data-i18n="send_lede">传到房间 ···· ····</p>
 
         <div class="uploader" id="uploadCore">
           <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -42,7 +40,6 @@
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
 
-      <p class="caption center ledger" data-i18n="ledger">任意格式 · 最大 1 GB · 关页即消失</p>
       <div class="send-bar" id="sendBar" hidden>
         <button class="send-btn" id="sendBtn" type="button">
           <span data-i18n="send">发送</span><span id="sendCount"></span>
@@ -52,15 +49,9 @@
     </main>
 
     <section class="expired" id="expired" hidden>
-      <span class="label">GONE</span>
       <h1 data-i18n="expired_title">房间已经消失了</h1>
       <p class="caption" data-i18n="expired_text">对方可能关上了网页。请重新打开并扫新的二维码。</p>
     </section>
-
-    <footer class="footer">
-      <span data-i18n="footer_left">Feed · 临时文件中转</span>
-      <span data-i18n="footer_right">免费 · 无需登录 · 不留存</span>
-    </footer>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
