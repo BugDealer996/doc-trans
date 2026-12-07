@@ -96,6 +96,7 @@
 
     li.append(top, note, track);
     $('queue').prepend(li);
+    enableCardDrag(li);
     return { li, state, bar, note };
   }
 
@@ -170,6 +171,38 @@
     });
     updateSendBar();
     if (pending.length) $('sendBtn').focus();
+  }
+
+  // 触摸拖拽：卡片跟随手指，靠近投放区时吸附高亮
+  function enableCardDrag(li) {
+    let startY = 0, startX = 0, dx = 0, dy = 0, dragging = false;
+    const threshold = 8;
+    li.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('input, button, a')) return;
+      if (li.classList.contains('sending')) return;
+      dragging = true;
+      startY = e.clientY; startX = e.clientX; dx = 0; dy = 0;
+      li.setPointerCapture(e.pointerId);
+    });
+    li.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - startX; dy = e.clientY - startY;
+      if (Math.abs(dy) < threshold && Math.abs(dx) < threshold) return;
+      li.classList.add('dragging');
+      li.style.transform = `translate(${dx}px, ${dy}px)`;
+      const box = drop.getBoundingClientRect();
+      const near = e.clientY < box.bottom + 60;
+      drop.classList.toggle('snap', near);
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      li.classList.remove('dragging');
+      li.style.transform = '';
+      drop.classList.remove('snap');
+    };
+    li.addEventListener('pointerup', end);
+    li.addEventListener('pointercancel', end);
   }
 
   const fileInput = $('fileInput');

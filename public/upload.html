@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Feed · 上传文件</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261207g" />
+  <link rel="stylesheet" href="/styles.css?v=20261207h" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
@@ -20,22 +20,24 @@
     </header>
 
     <main id="uploadMain">
-      <section class="panel upload-panel" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
-        <h1 data-i18n="upload_title">把文件丢进来</h1>
-
+      <section class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择文件" data-i18n-aria="drop_aria">
         <div class="uploader" id="uploadCore">
           <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="ring-track" cx="50" cy="50" r="44" />
             <circle class="ring-value" id="ringProgress" cx="50" cy="50" r="44" />
           </svg>
           <div class="uploader-face">
-            <svg class="plus-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 16v16M16 24h16"/></svg>
+            <svg class="arrow-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V16M17 23l7-7 7 7"/></svg>
             <svg class="check-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 25l6 6 11-13"/></svg>
           </div>
         </div>
-
-        <p class="caption" data-i18n="drop_title">点击选择文件</p>
-        <button class="text-btn accent" id="cameraBtn" type="button" data-i18n="camera">拍照上传</button>
+        <h1 data-i18n="upload_title">把文件丢进来</h1>
+        <div class="drop-actions">
+          <button class="mini-btn" id="cameraBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span data-i18n="camera">拍照上传</span>
+          </button>
+        </div>
         <input type="file" id="fileInput" multiple hidden />
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       </section>
