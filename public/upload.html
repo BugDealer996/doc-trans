@@ -4,29 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Feed · 上传文件</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208f&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261207t" />
+  <link rel="stylesheet" href="/styles.css?v=20261208f&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="upload-page" data-title="title_upload">
-  <svg class="glass-defs" aria-hidden="true" focusable="false">
-    <filter id="glass-refract" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="noise" />
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" result="bent" />
-      <feGaussianBlur in="bent" stdDeviation="0.4" />
-    </filter>
-  </svg>
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img class="logo" src="/favicon.svg" alt="" />
+        <img class="logo" src="/favicon.svg?v=20261208f&sharecode=B62JPKXKBW" alt="" />
         <span data-i18n="brand">Feed</span>
       </div>
       <span class="status quiet"><i></i><span data-i18n="live_connected">已连接</span></span>
     </header>
 
-    <main id="uploadMain">
+    <main id="uploadMain" class="stage-intro">
       <!-- 玻璃气泡场：上划不断冒出新的玻璃文件 -->
       <div class="bubble-field" id="bubbleField" aria-hidden="true"></div>
 
@@ -37,7 +30,7 @@
             <circle class="ring-value" id="ringProgress" cx="50" cy="50" r="44" />
           </svg>
           <div class="uploader-face">
-            <svg class="arrow-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V16M17 23l7-7 7 7"/></svg>
+            <svg class="arrow-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15v18M15 24h18"/></svg>
             <svg class="check-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 25l6 6 11-13"/></svg>
           </div>
         </div>
@@ -67,6 +60,12 @@
         </div>
       </section>
 
+      <!-- 底部引导：向上滑动使用 -->
+      <button class="swipe-cue" id="swipeCue" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="swipe_use">向上滑动使用</span>
+      </button>
+
       <p class="source-hint" id="sourceHint" data-i18n="source_hint">微信 / 邮箱里的文件，先存到「文件」App，再点圆圈选「选取文件」</p>
     </main>
 
@@ -79,9 +78,10 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
   <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261207t"></script>
-  <script src="/motion.js?v=20261207t"></script>
-  <script src="/ui.js?v=20261207t"></script>
-  <script src="/upload.js?v=20261207t"></script>
+  <script src="/i18n.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/bubbles.js?v=20261208f&sharecode=B62JPKXKBW"></script>
+  <script src="/upload.js?v=20261208f&sharecode=B62JPKXKBW"></script>
 </body>
 </html>

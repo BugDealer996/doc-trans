@@ -8,6 +8,7 @@
   let roomId = null;
   let known = new Set();
   let currentFiles = [];
+  const rowMap = new Map(); // fileId -> { row, name, meta, note, down, file }
   let pollTimer = null;
   let pingTimer = null;
   let dead = false;
@@ -26,61 +27,107 @@
     return api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}/download`);
   }
 
+  function fileTime(file) {
+    return new Date(file.uploadedAt).toLocaleTimeString(window.WBLang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function createRow(file) {
+    const row = document.createElement('li');
+    const kind = window.WBKind(file.name);
+    const icon = document.createElement('div');
+    icon.className = 'file-icon' + (kind.cls ? ' ' + kind.cls : '');
+    icon.textContent = kind.label;
+
+    const info = document.createElement('div');
+    info.className = 'file-info';
+    const name = document.createElement('strong');
+    const meta = document.createElement('small');
+    info.append(name, meta);
+    const note = document.createElement('span');
+    note.className = 'file-note';
+
+    const down = document.createElement('a');
+    down.className = 'icon-btn';
+    down.href = downloadUrl(file);
+    down.appendChild(makeSvg(DOWNLOAD_ICON));
+
+    const remove = document.createElement('button');
+    remove.className = 'icon-btn danger';
+    remove.type = 'button';
+    remove.appendChild(makeSvg(TRASH_ICON));
+    remove.addEventListener('click', async () => {
+      const res = await fetch(api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}`), { method: 'DELETE' });
+      if (res.ok) {
+        window.WBToast(window.WBText('toast_removed', { name: file.name }));
+        poll();
+      }
+    });
+
+    row.append(icon, info, down, remove);
+    const entry = { row, name, meta, note, down, remove, icon, file: {} };
+    rowMap.set(file.id, entry);
+    updateRow(entry, file);
+    return entry;
+  }
+
+  function updateRow(entry, file) {
+    const { row, name, meta, note, down, remove, icon, file: old } = entry;
+    entry.file = file;
+    if (old.name !== file.name) {
+      name.textContent = file.name;
+      name.title = file.name;
+      down.title = window.WBText('download') + ' ' + file.name;
+      remove.title = window.WBText('delete') + ' ' + file.name;
+      const kind = window.WBKind(file.name);
+      icon.textContent = kind.label;
+      icon.className = 'file-icon' + (kind.cls ? ' ' + kind.cls : '');
+    }
+    const metaText = window.WBFormatSize(file.size) + ' · ' + fileTime(file);
+    if (meta.textContent !== metaText) meta.textContent = metaText;
+    if (file.message) {
+      note.hidden = false;
+      if (note.textContent !== file.message) {
+        note.textContent = file.message;
+        note.title = file.message;
+      }
+      if (note.parentNode !== row.querySelector('.file-info')) row.querySelector('.file-info').appendChild(note);
+    } else {
+      note.hidden = true;
+    }
+    const href = downloadUrl(file);
+    if (down.getAttribute('href') !== href) down.setAttribute('href', href);
+  }
+
+  // 增量渲染：已存在的行只更新文字，不重建 DOM，不再反复播放入场动画
   function render(files) {
     currentFiles = files;
     const list = $('fileList');
-    list.textContent = '';
-    $('fileCount').textContent = String(files.length);
-    $('emptyState').hidden = files.length > 0;
-    $('downloadAll').hidden = files.length === 0;
+    const alive = new Set(files.map((file) => file.id));
 
-    files.forEach((file) => {
-      const row = document.createElement('li');
-      const kind = window.WBKind(file.name);
-
-      const icon = document.createElement('div');
-      icon.className = 'file-icon' + (kind.cls ? ' ' + kind.cls : '');
-      icon.textContent = kind.label;
-
-      const info = document.createElement('div');
-      info.className = 'file-info';
-      const name = document.createElement('strong');
-      name.textContent = file.name;
-      name.title = file.name;
-      const meta = document.createElement('small');
-      const time = new Date(file.uploadedAt).toLocaleTimeString(window.WBLang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' });
-      meta.textContent = window.WBFormatSize(file.size) + ' · ' + time;
-      info.append(name, meta);
-      if (file.message) {
-        const note = document.createElement('span');
-        note.className = 'file-note';
-        note.textContent = file.message;
-        note.title = file.message;
-        info.appendChild(note);
+    for (const [id, entry] of rowMap) {
+      if (!alive.has(id)) {
+        entry.row.remove();
+        rowMap.delete(id);
       }
+    }
 
-      const down = document.createElement('a');
-      down.className = 'icon-btn';
-      down.href = downloadUrl(file);
-      down.title = window.WBText('download') + ' ' + file.name;
-      down.appendChild(makeSvg(DOWNLOAD_ICON));
-
-      const remove = document.createElement('button');
-      remove.className = 'icon-btn danger';
-      remove.type = 'button';
-      remove.title = window.WBText('delete') + ' ' + file.name;
-      remove.appendChild(makeSvg(TRASH_ICON));
-      remove.addEventListener('click', async () => {
-        const res = await fetch(api(`/api/rooms/${roomId}/files/${encodeURIComponent(file.id)}`), { method: 'DELETE' });
-        if (res.ok) {
-          window.WBToast(window.WBText('toast_removed', { name: file.name }));
-          poll();
-        }
-      });
-
-      row.append(icon, info, down, remove);
-      list.appendChild(row);
+    files.forEach((file, index) => {
+      let entry = rowMap.get(file.id);
+      const isNew = !entry;
+      if (isNew) entry = createRow(file);
+      else updateRow(entry, file);
+      if (list.children[index] !== entry.row) {
+        list.insertBefore(entry.row, list.children[index] || null);
+      }
+      if (isNew && window.WBMotion) window.WBMotion.enterRow(entry.row);
     });
+
+    const countText = String(files.length);
+    if ($('fileCount').textContent !== countText) $('fileCount').textContent = countText;
+    const emptyHidden = files.length > 0;
+    if ($('emptyState').hidden !== emptyHidden) $('emptyState').hidden = emptyHidden;
+    const downloadHidden = files.length === 0;
+    if ($('downloadAll').hidden !== downloadHidden) $('downloadAll').hidden = downloadHidden;
   }
 
   function fatal(message) {
@@ -130,6 +177,7 @@
     dead = false;
     known = new Set();
     currentFiles = [];
+    rowMap.clear();
     try {
       const res = await fetch(api('/api/rooms'), { method: 'POST', cache: 'no-store' });
       if (!res.ok) throw new Error('create failed');

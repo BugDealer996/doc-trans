@@ -10,22 +10,51 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   };
 
+  // 礼花用真实重力 + 水平阻尼 + 旋转，而不是匀速关键帧
   window.WBConfetti = function () {
     const layer = document.getElementById('confettiLayer');
-    if (!layer) return;
+    if (!layer || (window.WBMotion && window.WBMotion.reduce)) return;
     const colors = ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
+    const pieces = [];
     for (let i = 0; i < 12; i += 1) {
       const piece = document.createElement('i');
       piece.className = 'confetti';
-      piece.style.left = (40 + Math.random() * 20) + '%';
-      piece.style.top = (32 + Math.random() * 14) + '%';
+      const x = window.innerWidth * (0.4 + Math.random() * 0.2);
+      const y = window.innerHeight * (0.3 + Math.random() * 0.1);
+      piece.style.left = x + 'px';
+      piece.style.top = y + 'px';
       piece.style.background = colors[i % colors.length];
-      piece.style.setProperty('--dx', Math.round(Math.random() * 180 - 90) + 'px');
-      piece.style.setProperty('--dur', (0.7 + Math.random() * 0.4).toFixed(2) + 's');
-      piece.style.animationDelay = (Math.random() * 0.1).toFixed(2) + 's';
       layer.appendChild(piece);
-      setTimeout(() => piece.remove(), 1300);
+      pieces.push({
+        el: piece,
+        x, y,
+        vx: (Math.random() - 0.5) * 460,
+        vy: -180 - Math.random() * 220,
+        spin: (Math.random() - 0.5) * 720,
+        age: 0,
+        life: 1.1 + Math.random() * 0.5,
+      });
     }
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      let alive = false;
+      pieces.forEach((p) => {
+        p.age += dt;
+        if (p.age >= p.life) { p.el.remove(); return; }
+        alive = true;
+        p.vy += 980 * dt;          // 重力
+        p.vx *= Math.pow(0.12, dt); // 空气阻尼
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const fade = Math.max(0, 1 - p.age / p.life);
+        p.el.style.transform = `translate3d(${(p.x - parseFloat(p.el.style.left)).toFixed(1)}px,${(p.y - parseFloat(p.el.style.top)).toFixed(1)}px,0) rotate(${(p.spin * p.age).toFixed(0)}deg)`;
+        p.el.style.opacity = fade.toFixed(2);
+      });
+      if (alive) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   };
 
   window.WBFormatSize = function (bytes) {

@@ -22,65 +22,71 @@
     })
     .catch(showExpired);
 
-  // 玻璃气泡场：空闲时缓慢冒出，上划时成批涌出
+  // 玻璃气泡场：真实照片球面折射纹理 + 浮力/阻尼/磁吸/碰撞物理引擎
   const field = $('bubbleField');
-  const HUES = [210, 224, 265, 190, 24, 340, 155];
-  let bubbleTimers = [];
-  const SLOTS = [24, 37, 50, 63, 76];
-  function spawnBubble() {
-    if (!field || document.hidden) return;
-    const el = document.createElement('div');
-    el.className = 'glass-bubble';
-    const core = document.createElement('div');
-    core.className = 'bubble-core';
-    el.appendChild(core);
-    const size = 48 + Math.random() * 62;
-    el.style.width = size + 'px';
-    el.style.height = size + 'px';
-    const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)];
-    el.style.left = 'calc(' + slot + '% - ' + Math.round(size / 2) + 'px)';
-    const hue = HUES[Math.floor(Math.random() * HUES.length)];
-    el.style.setProperty('--hue', hue);
-    core.style.setProperty('--spin', Math.round(Math.random() * 360) + 'deg');
-    const drift = Math.round((50 - slot) * 1.4);
-    el.style.setProperty('--drift', drift + 'px');
-    // 磁吸点：滑到屏幕中部停住
-    const magnet = -Math.round(field.clientHeight * 0.42 + Math.random() * 26);
-    el.style.setProperty('--magnet', magnet + 'px');
-    const dur = 3.6 + Math.random() * 1.2;
-    el.style.setProperty('--dur', dur.toFixed(1) + 's');
-    field.appendChild(el);
-    const timer = setTimeout(() => { el.remove(); bubbleTimers = bubbleTimers.filter((t) => t !== timer); }, dur * 1000 + 120);
-    bubbleTimers.push(timer);
-  }
-  function bubbleLoop() {
-    spawnBubble();
-    const timer = setTimeout(bubbleLoop, 1100 + Math.random() * 900);
-    bubbleTimers.push(timer);
-  }
+  const bubbles = window.WBBubbles
+    ? window.WBBubbles.create(field, {
+        originEl: $('uploadCore'),
+        minSize: 18,
+        maxSize: 62,
+        max: 70,
+        top: 8,
+        clusterTop: true,
+      })
+    : null;
+  if (bubbles) bubbles.seed(5);
+
   let swipeAt = 0;
   let touchY = null;
+  let swipeStart = null;
+  let entered = false;
   const main = $('uploadMain');
-  main.addEventListener('touchstart', (event) => { touchY = event.touches[0] && event.touches[0].clientY; }, { passive: true });
+  const cue = $('swipeCue');
+  function applySwipeText(progress) {
+    const g = Math.max(0, Math.min(1, progress));
+    const title = document.querySelector('.drop-zone h1');
+    const hint = document.querySelector('.swipe-hint');
+    if (title) {
+      title.style.transform = 'translateY(' + (-10 * g).toFixed(1) + 'px) scale(' + (1 + 0.07 * g).toFixed(3) + ')';
+      title.style.color = 'rgb(' + Math.round(31 + 7 * g) + ',' + Math.round(42 + 52 * g) + ',' + Math.round(68 + 156 * g) + ')';
+    }
+    if (hint) hint.style.opacity = String(1 - 0.55 * g);
+  }
+  function enterStage() {
+    if (entered) return;
+    entered = true;
+    main.classList.remove('stage-intro');
+    main.classList.add('stage-ready');
+    // 转场后气泡从圆圈成批涌出，越过中上部磁吸区后在顶端聚成漏斗云团
+    if (bubbles) bubbles.burst(9, 58);
+    setTimeout(() => applySwipeText(0), 420);
+  }
+  cue.addEventListener('click', enterStage);
+  main.addEventListener('touchstart', (event) => {
+    touchY = event.touches[0] && event.touches[0].clientY;
+    swipeStart = touchY;
+  }, { passive: true });
   main.addEventListener('touchmove', (event) => {
     const y = event.touches[0] && event.touches[0].clientY;
-    if (touchY !== null && y < touchY - 22 && Date.now() - swipeAt > 220) {
+    if (!entered && swipeStart !== null) applySwipeText((swipeStart - y) / 150);
+    if (touchY !== null && y < touchY - 24) enterStage();
+    if (entered && Date.now() - swipeAt > 180) {
       swipeAt = Date.now();
-      spawnBubble(); spawnBubble(); spawnBubble();
+      if (bubbles) bubbles.burst(3, 44);
     }
     touchY = y;
   }, { passive: true });
-  main.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+  main.addEventListener('touchend', () => {
+    touchY = null;
+    if (!entered) { swipeStart = null; applySwipeText(0); }
+  }, { passive: true });
   main.addEventListener('wheel', (event) => {
-    if (event.deltaY < -12 && Date.now() - swipeAt > 220) {
+    if (event.deltaY < -10) enterStage();
+    if (entered && Date.now() - swipeAt > 180) {
       swipeAt = Date.now();
-      spawnBubble(); spawnBubble(); spawnBubble();
+      if (bubbles) bubbles.burst(3, 44);
     }
   }, { passive: true });
-  for (let i = 0; i < 6; i += 1) {
-    setTimeout(() => spawnBubble(), i * 320);
-  }
-  bubbleLoop();
 
   const uploader = $('uploadCore');
   const ring = $('ringProgress');
@@ -234,6 +240,7 @@
         progress.set(item, 100);
         updateRing();
         window.WBConfetti();
+        if (bubbles) bubbles.burst(4, 32);
         window.WBToast(window.WBText('toast_delivered'));
         settle(true);
       } else {
