@@ -142,13 +142,13 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   box-shadow: inset 0 1px 2px rgba(17,24,39,.02), 0 2px 8px rgba(37,99,235,.04);
   transition: border-color .18s, box-shadow .18s, background .18s, transform .18s;
 }
-.code-cell:focus { border-color: #7ba4f6; box-shadow: 0 0 0 3px rgba(37,99,235,.1); transform: translateY(-2px); }
+.code-cell:focus { border-color: #7ba4f6; box-shadow: 0 0 0 3px rgba(37,99,235,.1), inset 0 1px 2px rgba(17,24,39,.02); }
 .code-cell.filled { border-color: #b9cdf7; background: #f7faff; }
 .code-cell.tap { animation: cellTap .34s cubic-bezier(.22,1.4,.36,1); }
 @keyframes cellTap {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.16) translateY(-3px); }
-  100% { transform: scale(1); }
+  0% { border-color: #7ba4f6; }
+  40% { border-color: #2563eb; background: #f0f6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+  100% { border-color: #7ba4f6; }
 }
 .code-grid.valid .code-cell { border-color: #86dda9; background: #f4fdf7; color: #16a34a; }
 .code-grid.invalid .code-cell { border-color: #f0b6b2; background: #fffafa; color: #cf6a63; }
