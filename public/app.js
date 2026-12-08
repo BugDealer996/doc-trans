@@ -333,7 +333,33 @@
     renderDrafts();
     window.WBToast(window.WBText('toast_added_draft', { name: item.name }));
     if (window.WBMotion) window.WBMotion.impact($('folderToggle'));
-    if (!folderOpen) setFolderOpen(true);
+  }
+
+  // 文件卡片从右下角吸附进文件夹，带旋转 Loading
+  function playSnap(name, size) {
+    const stage = $('snapStage');
+    if (!stage) return;
+    const card = document.createElement('div');
+    card.className = 'snap-card';
+    const ico = document.createElement('span');
+    ico.className = 'snap-ico';
+    const kind = window.WBKind ? window.WBKind(name) : null;
+    ico.textContent = (kind && kind.label ? String(kind.label) : 'FILE').slice(0, 3).toUpperCase();
+    const txt = document.createElement('span');
+    txt.className = 'snap-txt';
+    const nm = document.createElement('strong');
+    nm.className = 'snap-name';
+    nm.textContent = name;
+    const sub = document.createElement('span');
+    sub.className = 'snap-sub';
+    sub.textContent = (window.WBFormatSize ? window.WBFormatSize(size) : '') + ' · uploading';
+    txt.append(nm, sub);
+    const load = document.createElement('span');
+    load.className = 'snap-load';
+    card.append(ico, txt, load);
+    stage.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('fly'));
+    card.addEventListener('animationend', () => card.remove(), { once: true });
   }
 
   // 对方存在 → 生成文件夹；删除 → 完全重置回到只有输入框的状态
@@ -429,7 +455,13 @@
     const badge = $('draftBadge');
     badge.textContent = String(drafts.length);
     badge.classList.toggle('zero', drafts.length === 0);
-    if (folderGlass) folderGlass.setFilled(drafts.length > 0);
+    if (folderGlass) {
+      const stage = $('snapStage');
+      const snapping = stage && stage.querySelector('.snap-card.fly');
+      // 吸附动画期间先保持空文件夹，落位后再让卡片从袋口探出
+      if (snapping) setTimeout(() => folderGlass && folderGlass.setFilled(drafts.length > 0), 850);
+      else folderGlass.setFilled(drafts.length > 0);
+    }
     const fsub = document.querySelector('.folder-sub');
     if (fsub) fsub.textContent = drafts.length > 0
       ? window.WBText('folder_has_files', { n: drafts.length })
@@ -589,6 +621,24 @@
       });
     }
 
+    // 浅色拖拽卡片区：高亮反馈；drop 由 window 全局处理器统一接管
+    const dropzone = $('draftDropzone');
+    if (dropzone) {
+      const isDrag = (event) => {
+        const types = Array.from((event.dataTransfer && event.dataTransfer.types) || []);
+        return types.includes('Files') || types.includes('application/x-feed-forward');
+      };
+      dropzone.addEventListener('dragover', (event) => {
+        if (!isDrag(event)) return;
+        event.preventDefault();
+        dropzone.classList.add('drag-over');
+      });
+      dropzone.addEventListener('dragleave', (event) => {
+        if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('drag-over');
+      });
+      dropzone.addEventListener('drop', () => dropzone.classList.remove('drag-over'));
+    }
+
     // ESC 关闭弹窗，草稿状态保留
     document.addEventListener('keydown', (event) => {
       if (folderOpen && event.key === 'Escape') setFolderOpen(false);
@@ -608,13 +658,15 @@
     if (forward) {
       try {
         const f = JSON.parse(forward);
+        playSnap(f.name, f.size);
         addDraft({ kind: 'forward', name: f.name, size: f.size, mime: f.mime, room: f.room, fileId: f.fileId });
       } catch (_) {}
       return;
     }
     // 本地文件：进待发文件夹（不再直接上传进自己房间）
     const files = Array.from(event.dataTransfer.files || []);
-    files.forEach((file) => {
+    files.forEach((file, index) => {
+      setTimeout(() => playSnap(file.name, file.size), index * 130);
       addDraft({ kind: 'local', file, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' });
     });
   }
@@ -694,11 +746,16 @@
   window.addEventListener('dragenter', (event) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
+    const zone = $('draftDropzone');
+    // 拖到浅色卡片区时只高亮卡片，不用全屏遮罩盖住它
+    if (zone && zone.contains(event.target)) return;
     dragDepth += 1;
     overlay.classList.add('show');
   });
   window.addEventListener('dragover', (event) => {
     if (hasFiles(event)) event.preventDefault();
+    const zone = $('draftDropzone');
+    if (zone && event.target && zone.contains(event.target)) overlay.classList.remove('show');
   });
   window.addEventListener('dragleave', () => {
     dragDepth = Math.max(0, dragDepth - 1);

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Feed · 扫码即传</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261210j&sharecode=B62JPKXKBW" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261210k&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261210j&sharecode=B62JPKXKBW" />
+  <link rel="stylesheet" href="/styles.css?v=20261210k&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="tool-page" data-title="title_desktop">
@@ -15,7 +15,7 @@
   <header class="topbar">
     <div class="site topbar-inner">
       <div class="brand">
-        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261210j&sharecode=B62JPKXKBW" alt="" /></span>
+        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261210k&sharecode=B62JPKXKBW" alt="" /></span>
         <span data-i18n="brand">Feed</span>
       </div>
       <span class="topbar-spacer"></span>
@@ -57,12 +57,16 @@
               <p class="pc-caption" data-i18n="pc_head">输入其他 PC 的 6 位收件码</p>
               <input class="peer-input" id="peerCode" type="text" maxlength="6" autocomplete="off" spellcheck="false" tabindex="-1" aria-hidden="true" />
               <div class="peer-status" id="peerStatus"></div>
-              <!-- 验证有效后只出现这一枚文件夹 -->
+              <!-- 验证有效后出现浅色拖拽卡片区 -->
               <div class="folder-zone" id="folderZone" hidden>
-                <button class="folder-toggle" id="folderToggle" type="button" aria-expanded="false" data-i18n-title="draft_folder" title="待发文件夹">
-                  <canvas class="folder-canvas" id="folderCanvas" aria-hidden="true"></canvas>
-                  <span class="folder-badge zero" id="draftBadge">0</span>
-                </button>
+                <div class="draft-dropzone" id="draftDropzone">
+                  <button class="folder-toggle" id="folderToggle" type="button" aria-expanded="false" data-i18n-title="draft_folder" title="待发文件夹">
+                    <canvas class="folder-canvas" id="folderCanvas" aria-hidden="true"></canvas>
+                    <span class="folder-badge zero" id="draftBadge">0</span>
+                  </button>
+                  <p class="drop-hint">Drag &amp; drop your file here</p>
+                  <div class="snap-stage" id="snapStage" aria-hidden="true"></div>
+                </div>
                 <div class="folder-modal" id="folderModal" hidden>
                   <div class="folder-backdrop" id="folderBackdrop"></div>
                   <div class="folder-panel" id="folderPanel" role="dialog" aria-modal="true" aria-label="待发文件夹">
@@ -118,10 +122,10 @@
   <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><span data-i18n="overlay_drop">松手，文件就进来了</span></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261210j&sharecode=B62JPKXKBW"></script>
-  <script src="/motion.js?v=20261210j&sharecode=B62JPKXKBW"></script>
-  <script src="/ui.js?v=20261210j&sharecode=B62JPKXKBW"></script>
-  <script src="/desktop-glass.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/i18n.js?v=20261210k&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261210k&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261210k&sharecode=B62JPKXKBW"></script>
+  <script src="/desktop-glass.js?v=20261210k&sharecode=B62JPKXKBW"></script>
   <script>
     var topbar = document.querySelector('.tool-page .topbar');
     if (topbar) topbar.dataset.glassRadius = '0';
@@ -131,7 +135,7 @@
       panels: function () { return []; },
     });
   </script>
-  <script src="/folder-glass.js?v=20261210j&sharecode=B62JPKXKBW"></script>
-  <script src="/app.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/folder-glass.js?v=20261210k&sharecode=B62JPKXKBW"></script>
+  <script src="/app.js?v=20261210k&sharecode=B62JPKXKBW"></script>
 </body>
 </html>
