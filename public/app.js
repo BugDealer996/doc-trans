@@ -521,6 +521,15 @@
       refreshSendBtn();
       return;
     }
+    // 填了自己的收件码：直接拦下并给出准确提示，不生成待发文件夹
+    if (roomId && code === roomId) {
+      status.className = 'peer-status off';
+      status.textContent = window.WBText('peer_self');
+      if (peer) { peer.classList.remove('valid'); peer.classList.add('invalid'); }
+      paintGrid('invalid');
+      refreshSendBtn();
+      return;
+    }
     status.textContent = window.WBText('peer_checking');
     try {
       const res = await fetch(api(`/api/drop/${code}`), { cache: 'no-store' });
@@ -545,7 +554,7 @@
     const code = normCode($('peerCode').value);
     if (!/^[A-Z0-9]{6}$/.test(code) || !folderCreated || !peerReady || code !== folderCode || !drafts.length || sending) return;
     if (code === roomId) {
-      window.WBToast(window.WBText('peer_invalid'));
+      window.WBToast(window.WBText('peer_self'));
       return;
     }
     sending = true;
