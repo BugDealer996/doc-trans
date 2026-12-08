@@ -231,7 +231,7 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 /* 参考图还原：SVG 绘制的两层玻璃文件夹，文字/按钮叠层，鼠标跟随倾斜 */
 .folder-toggle {
   position: relative; display: block;
-  width: 336px; max-width: calc(100% - 16px); aspect-ratio: 320 / 236; padding: 0;
+  width: 336px; max-width: calc(100% - 16px); aspect-ratio: 320 / 244; padding: 0;
   border: 0; background: transparent; cursor: pointer;
   -webkit-perspective: 1000px; perspective: 1000px;
 }
