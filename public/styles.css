@@ -367,16 +367,17 @@ body.folder-modal-open .win-scan { position: relative; z-index: 50; }
 .fm-add:hover { background: #f7faff; border-color: #b8c9f5; transform: translateY(-1px); }
 .fm-add:active { transform: scale(.97); }
 .draft-empty { margin: 0; padding: 10px 4px; font-size: 11px; color: #8695ae; text-align: center; line-height: 1.6; }
-.draft-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.draft-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .draft-item {
   display: grid; grid-template-columns: 22px minmax(0,1fr) 26px; align-items: center; gap: 10px;
-  padding: 11px 13px;
-  background: rgba(255,255,255,.78);
-  border: 1px solid rgba(255,255,255,.95); border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(37,99,235,.08), inset 0 1px 0 rgba(255,255,255,.9);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  padding: 11px 4px;
+  background: transparent;
+  border: 0; border-bottom: 1px solid rgba(203,216,246,.45);
+  border-radius: 0;
+  box-shadow: none;
   transform-origin: 50% 0;
 }
+.draft-item:last-child { border-bottom: 0; }
 .folder-panel.open .draft-item {
   animation: draftRise .55s cubic-bezier(.22,.9,.24,1) both;
   animation-delay: var(--delay, 0ms);
