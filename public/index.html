@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Feed · 扫码即传</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208g&sharecode=B62JPKXKBW" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208i&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261208g&sharecode=B62JPKXKBW" />
+  <link rel="stylesheet" href="/styles.css?v=20261208i&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="tool-page" data-title="title_desktop">
@@ -15,7 +15,7 @@
   <header class="topbar">
     <div class="site topbar-inner">
       <div class="brand">
-        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261208g&sharecode=B62JPKXKBW" alt="" /></span>
+        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261208i&sharecode=B62JPKXKBW" alt="" /></span>
         <span data-i18n="brand">Feed</span>
       </div>
       <span class="topbar-spacer"></span>
@@ -73,19 +73,21 @@
                           <radialGradient id="fgWarm" cx="0.08" cy="0.86" r="0.55">
                             <stop offset="0" stop-color="#ffb8a6" stop-opacity="0.3"/><stop offset="1" stop-color="#ffb8a6" stop-opacity="0"/>
                           </radialGradient>
-                          <filter id="fgShadow" x="-20%" y="-20%" width="140%" height="150%">
-                            <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#5c4e7a" flood-opacity="0.15"/>
-                          </filter>
+                          <linearGradient id="fgPaperG" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f1fa"/>
+                          </linearGradient>
                         </defs>
                         <!-- 后层：左边缘与前层对齐(x=6)、右上凸起抬高、顶边平直无凹陷；底部保持 232 -->
-                        <path filter="url(#fgShadow)" fill="url(#fgBackG)" d="M 6,80 C 6,54 20,46 44,46 L 132,46 C 152,46 160,40 172,26 L 272,26 C 300,26 314,42 314,74 L 314,196 C 314,222 298,232 270,232 L 30,232 C 12,232 6,222 6,196 Z"/>
+                        <path fill="url(#fgBackG)" d="M 6,80 C 6,54 20,46 44,46 L 132,46 C 152,46 160,40 172,26 L 272,26 C 300,26 314,42 314,74 L 314,196 C 314,222 298,232 270,232 L 48,232 C 22,232 6,222 6,196 Z"/>
+                        <!-- 白卡纸：有文件时从袋口露出，空文件夹时藏在前层下 -->
+                        <path class="fg-paper" fill="url(#fgPaperG)" d="M 150,80 L 278,80 C 288,80 292,86 292,96 L 292,104 L 150,104 Z"/>
                         <!-- 前层：左上圆角唇边平滑下凹，右下角大圆弧 -->
                         <path fill="url(#fgFrontG)" d="M 6,98 C 6,76 20,64 44,64 L 134,64 C 158,64 164,66 174,86 C 182,92 186,96 208,96 L 288,96 C 306,96 314,106 314,130 L 314,196 C 314,222 298,232 270,232 L 48,232 C 22,232 6,222 6,196 Z"/>
                         <!-- 左下暖光 -->
                         <path fill="url(#fgWarm)" d="M 6,98 C 6,76 20,64 44,64 L 134,64 C 158,64 164,66 174,86 C 182,92 186,96 208,96 L 288,96 C 306,96 314,106 314,130 L 314,196 C 314,222 298,232 270,232 L 48,232 C 22,232 6,222 6,196 Z"/>
                       </svg>
                       <span class="fg-meta">
-                        <strong class="fg-title">Archives</strong>
+                        <strong class="fg-title">Files</strong>
                         <span class="fg-sub" id="fgSub">4 items</span>
                       </span>
                       <span class="fg-more"><span>ooo</span></span>
@@ -151,10 +153,10 @@
   <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><span data-i18n="overlay_drop">松手，文件就进来了</span></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261208g&sharecode=B62JPKXKBW"></script>
-  <script src="/motion.js?v=20261208g&sharecode=B62JPKXKBW"></script>
-  <script src="/ui.js?v=20261208g&sharecode=B62JPKXKBW"></script>
-  <script src="/desktop-glass.js?v=20261208g&sharecode=B62JPKXKBW"></script>
+  <script src="/i18n.js?v=20261208i&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261208i&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261208i&sharecode=B62JPKXKBW"></script>
+  <script src="/desktop-glass.js?v=20261208i&sharecode=B62JPKXKBW"></script>
   <script>
     var topbar = document.querySelector('.tool-page .topbar');
     if (topbar) topbar.dataset.glassRadius = '0';
@@ -164,7 +166,7 @@
       panels: function () { return []; },
     });
   </script>
-  <script src="/folder-glass.js?v=20261208g&sharecode=B62JPKXKBW"></script>
-  <script src="/app.js?v=20261208g&sharecode=B62JPKXKBW"></script>
+  <script src="/folder-glass.js?v=20261208i&sharecode=B62JPKXKBW"></script>
+  <script src="/app.js?v=20261208i&sharecode=B62JPKXKBW"></script>
 </body>
 </html>

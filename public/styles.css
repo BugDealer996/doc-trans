@@ -193,7 +193,7 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   border-radius: 20px;
   background: linear-gradient(155deg, #ffffff 0%, #fbfcff 42%, #f1f5fc 100%);
   box-shadow: 0 22px 55px rgba(37,99,235,.10), 0 3px 10px rgba(37,99,235,.05), inset 0 1px 0 rgba(255,255,255,.98);
-  overflow: hidden;
+  overflow: visible;
   transition: transform .3s cubic-bezier(.2,.9,.3,1.2), box-shadow .3s;
 }
 .draft-dropzone { cursor: pointer; }
@@ -241,7 +241,23 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   transition: transform .3s cubic-bezier(.2,.9,.3,1.1);
   will-change: transform;
 }
-.fg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.fg-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+  /* 物理四层阴影：贴合整体轮廓（非矩形），offset/blur 等比递增、低 alpha、带紫灰环境色。
+     施加在 SVG 上而非 fg-wrap，避免破坏 preserve-3d 倾斜。 */
+  filter:
+    drop-shadow(0 1px 1.5px rgba(74,63,104,0.10))
+    drop-shadow(0 3px 6px rgba(74,63,104,0.08))
+    drop-shadow(0 10px 20px rgba(74,63,104,0.07))
+    drop-shadow(0 22px 42px rgba(74,63,104,0.05));
+}
+/* 白卡纸：有文件时从袋口升起露出，空文件夹时藏在前层下面 */
+.fg-paper {
+  transform: translateY(26px);
+  opacity: 0;
+  transition: transform .55s cubic-bezier(.22,1.1,.3,1), opacity .4s;
+}
+.folder-toggle.filled .fg-paper { transform: translateY(0); opacity: 1; }
 .fg-meta { position: absolute; left: 8.5%; top: 38%; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .fg-title { font-size: 17px; font-weight: 730; letter-spacing: -.5px; color: #33303a; }
 .fg-sub { font-size: 10px; font-weight: 500; letter-spacing: 1.6px; color: #9c96a5; }
