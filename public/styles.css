@@ -243,21 +243,20 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 }
 .fg-svg {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
-  /* 物理四层阴影：贴合整体轮廓（非矩形），offset/blur 等比递增、低 alpha、带紫灰环境色。
-     施加在 SVG 上而非 fg-wrap，避免破坏 preserve-3d 倾斜。 */
-  filter:
-    drop-shadow(0 1px 1.5px rgba(74,63,104,0.10))
-    drop-shadow(0 3px 6px rgba(74,63,104,0.08))
-    drop-shadow(0 10px 20px rgba(74,63,104,0.07))
-    drop-shadow(0 22px 42px rgba(74,63,104,0.05));
+  /* 去掉文件夹的外框：整体只保留一层极淡的落地软影，不再有多层轮廓描边感 */
+  filter: drop-shadow(0 18px 34px rgba(74,63,104,0.06));
+}
+/* 前层玻璃压在卡纸上的接触阴影：只在前层顶边内侧向下渗出的极淡暗部 */
+.fg-front {
+  filter: drop-shadow(0 -1.5px 2.5px rgba(92,78,122,0.10));
 }
 /* 白卡纸：有文件时从袋口升起露出，空文件夹时藏在前层下面 */
-.fg-paper {
+.fg-paper-group {
   transform: translateY(26px);
   opacity: 0;
   transition: transform .55s cubic-bezier(.22,1.1,.3,1), opacity .4s;
 }
-.folder-toggle.filled .fg-paper { transform: translateY(0); opacity: 1; }
+.folder-toggle.filled .fg-paper-group { transform: translateY(0); opacity: 1; }
 .fg-meta { position: absolute; left: 8.5%; top: 38%; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .fg-title { font-size: 17px; font-weight: 730; letter-spacing: -.5px; color: #33303a; }
 .fg-sub { font-size: 10px; font-weight: 500; letter-spacing: 1.6px; color: #9c96a5; }
