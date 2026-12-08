@@ -142,6 +142,23 @@ app.get('/api/rooms/:id', requireRoom, (req, res) => {
 
 app.post('/api/rooms/:id/ping', requireRoom, (_req, res) => res.json({ ok: true }));
 
+// 用原 6 位码恢复房间：二维码/收件码保持不变，只有用户主动关闭后才换新码
+// 房间过期被回收后，接收页用它把同一个码重新激活，已扫码/已发链接的人不会断连
+app.post('/api/rooms/:id/reopen', async (req, res) => {
+  const id = normCode(req.params.id);
+  if (!ID_RE.test(id)) return res.status(400).json({ error: 'bad_room' });
+  if (rooms.has(id)) return res.json({ id, code: id, ttl: ROOM_TTL_MS, reopened: false });
+  try {
+    await fsp.rm(roomDir(id), { recursive: true, force: true });
+    await fsp.mkdir(roomDir(id), { recursive: true });
+  } catch (err) {
+    console.error('reopen room failed', err);
+    return res.status(500).json({ error: 'reopen_failed' });
+  }
+  rooms.set(id, { id, files: [], createdAt: Date.now(), lastSeen: Date.now() });
+  res.json({ id, code: id, ttl: ROOM_TTL_MS, reopened: true });
+});
+
 app.post('/api/rooms/:id/close', requireRoom, async (req, res) => {
   await destroyRoom(req.room.id);
   res.json({ ok: true });

@@ -165,21 +165,18 @@
     window.WBToast(message);
   }
 
-  // 房间被回收后自动重建，避免后台标签页被冻结导致"切回来房间没了"
+  // 房间被回收后，用「原 6 位码」原地恢复：二维码与收件码保持不变，
+  // 已扫码或已发出去的链接不会断连。只有用户主动关闭后重新打开才会换新码。
   let reviving = false;
   async function reviveRoom() {
-    if (reviving || dead) return;
+    if (reviving || dead || !roomId) return;
     reviving = true;
     try {
-      const res = await fetch(api('/api/rooms'), { method: 'POST', cache: 'no-store' });
+      const res = await fetch(api(`/api/rooms/${roomId}/reopen`), { method: 'POST', cache: 'no-store' });
       if (!res.ok) throw new Error('revive failed');
-      const data = await res.json();
-      roomId = data.id;
+      await res.json();
       known.clear();
-      $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
-      $('roomCode').textContent = roomId;
-      const navShortcut = $('navShortcut');
-      if (navShortcut) navShortcut.href = api('/shortcut.html') + '&room=' + encodeURIComponent(roomId);
+      // 二维码、收件码、快捷指令链接全部保持原样，不重新赋值
       window.WBToast(window.WBText('toast_revived'));
     } catch (_) {
       fatal(window.WBText('toast_dead'));
