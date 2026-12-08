@@ -478,6 +478,10 @@
     const badge = $('draftBadge');
     badge.textContent = String(drafts.length);
     badge.classList.toggle('zero', drafts.length === 0);
+    const fsub = $('fgSub');
+    if (fsub) fsub.textContent = drafts.length > 0
+      ? (drafts.length + (drafts.length === 1 ? ' item' : ' items'))
+      : 'No files';
     if (folderGlass) {
       const stage = $('snapStage');
       const snapping = stage && stage.querySelector('.snap-card.fly');
@@ -485,10 +489,6 @@
       if (snapping) setTimeout(() => folderGlass && folderGlass.setFilled(drafts.length > 0), 850);
       else folderGlass.setFilled(drafts.length > 0);
     }
-    const fsub = document.querySelector('.folder-sub');
-    if (fsub) fsub.textContent = drafts.length > 0
-      ? window.WBText('folder_has_files', { n: drafts.length })
-      : window.WBText('folder_sub');
     refreshSendBtn();
   }
 
@@ -741,7 +741,7 @@
       $('emptyState').querySelector('p').textContent = window.WBText('empty_title');
       render([]);
       if (!folderGlass && window.WBFolderGlass) {
-        folderGlass = window.WBFolderGlass.mount($('folderCanvas'));
+        folderGlass = window.WBFolderGlass.mount($('folderToggle'));
         if (!panelGlass) panelGlass = window.WBFolderGlass.mountPanel($('fmGlass'));
         if (panelGlass) panelGlass.setActive(false);
       }
