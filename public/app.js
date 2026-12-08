@@ -596,9 +596,42 @@
     });
 
     const toggle = $('folderToggle');
-    if (toggle) toggle.addEventListener('click', (event) => {
+    if (toggle) {
+      toggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setFolderOpen(!folderOpen);
+      });
+      // 文件夹本身可直接拖入文件：拖到图标上也能加入待发文件夹
+      const canDrop = (event) => Array.from((event.dataTransfer && event.dataTransfer.types) || [])
+        .some((t) => t === 'Files' || t === 'application/x-feed-forward');
+      toggle.addEventListener('dragover', (event) => {
+        if (!canDrop(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle.classList.add('drag-over');
+      });
+      toggle.addEventListener('dragleave', (event) => {
+        if (!toggle.contains(event.relatedTarget)) toggle.classList.remove('drag-over');
+      });
+      toggle.addEventListener('drop', (event) => {
+        if (!canDrop(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle.classList.remove('drag-over');
+        handleDrop(event);
+      });
+    }
+
+    // 弹窗内的「添加文件」按钮 → 唤起系统文件选择器
+    const folderAdd = $('folderAdd');
+    if (folderAdd) folderAdd.addEventListener('click', (event) => {
       event.stopPropagation();
-      setFolderOpen(!folderOpen);
+      if (!folderCreated || !peerReady) {
+        window.WBToast(window.WBText('peer_invalid'));
+        return;
+      }
+      const fileInput = $('draftFileInput');
+      if (fileInput) fileInput.click();
     });
 
     const closeBtn = $('folderClose');
