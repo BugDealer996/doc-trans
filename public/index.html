@@ -62,17 +62,46 @@
                 <div class="draft-dropzone" id="draftDropzone">
                   <button class="folder-toggle" id="folderToggle" type="button" aria-expanded="false" data-i18n-title="draft_folder" title="待发文件夹">
                     <span class="fg-wrap" id="fgWrap" aria-hidden="true">
-                      <span class="fg-back"></span>
-                      <span class="fg-tab"></span>
-                      <span class="fg-card">
-                        <span class="fg-glow"></span>
-                        <span class="fg-lip"></span>
-                        <span class="fg-meta">
-                          <strong class="fg-title">Archives</strong>
-                          <span class="fg-sub" id="fgSub">0 items</span>
-                        </span>
-                        <span class="fg-more"><i></i><i></i><i></i></span>
+                      <svg class="fg-svg" viewBox="0 0 320 226" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="fgBackG" x1="0" y1="0" x2="0.2" y2="1">
+                            <stop offset="0" stop-color="#f9f8fd"/><stop offset="0.5" stop-color="#efecf8"/><stop offset="1" stop-color="#e8e3f2"/>
+                          </linearGradient>
+                          <linearGradient id="fgFrontG" x1="0" y1="0" x2="0.15" y2="1">
+                            <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#fbf9fe"/><stop offset="1" stop-color="#f4f0fa"/>
+                          </linearGradient>
+                          <radialGradient id="fgWarm" cx="0.08" cy="0.86" r="0.55">
+                            <stop offset="0" stop-color="#ffb8a6" stop-opacity="0.3"/><stop offset="1" stop-color="#ffb8a6" stop-opacity="0"/>
+                          </radialGradient>
+                          <linearGradient id="fgDarkG" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#1c1a24"/><stop offset="0.5" stop-color="#241f32"/><stop offset="1" stop-color="#2d2538"/>
+                          </linearGradient>
+                          <linearGradient id="fgGlintG" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0.03" stop-color="#ff963f" stop-opacity="0"/>
+                            <stop offset="0.13" stop-color="#ff9c46" stop-opacity="0.6"/>
+                            <stop offset="0.24" stop-color="#a86a58" stop-opacity="0.3"/>
+                            <stop offset="0.42" stop-color="#6a527e" stop-opacity="0.35"/>
+                            <stop offset="0.68" stop-color="#4a3d5c" stop-opacity="0"/>
+                          </linearGradient>
+                          <filter id="fgShadow" x="-20%" y="-20%" width="140%" height="150%">
+                            <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#5c4e7a" flood-opacity="0.15"/>
+                          </filter>
+                        </defs>
+                        <!-- 后层：左低右高，凹口过渡到右上标签 -->
+                        <path filter="url(#fgShadow)" fill="url(#fgBackG)" d="M 26,34 C 26,14 40,3 62,3 L 148,3 C 166,3 170,5 180,20 C 188,32 190,6 216,6 L 272,6 C 300,6 314,20 314,46 L 314,193 C 314,216 300,224 274,224 L 52,224 C 30,224 26,216 26,192 Z"/>
+                        <!-- 深色条：从凹口右缘探出，克制露出 -->
+                        <path fill="url(#fgDarkG)" d="M 176,84 L 250,84 C 262,84 268,88 268,96 L 268,98 L 176,98 Z"/>
+                        <path fill="url(#fgGlintG)" style="mix-blend-mode:screen" d="M 176,84 L 250,84 C 262,84 268,88 268,96 L 268,98 L 176,98 Z"/>
+                        <!-- 前层：左上圆角唇边平滑下凹，盖住深卡下半 -->
+                        <path fill="url(#fgFrontG)" d="M 6,96 C 6,74 20,62 44,62 L 134,62 C 158,62 164,64 174,84 C 182,90 186,94 208,94 L 288,94 C 306,94 314,104 314,128 L 314,193 C 314,216 300,224 274,224 L 46,224 C 22,224 6,216 6,192 Z"/>
+                        <!-- 左下暖光 -->
+                        <path fill="url(#fgWarm)" d="M 6,96 C 6,74 20,62 44,62 L 134,62 C 158,62 164,64 174,84 C 182,90 186,94 208,94 L 288,94 C 306,94 314,104 314,128 L 314,193 C 314,216 300,224 274,224 L 46,224 C 22,224 6,216 6,192 Z"/>
+                      </svg>
+                      <span class="fg-meta">
+                        <strong class="fg-title">Archives</strong>
+                        <span class="fg-sub" id="fgSub">4 items</span>
                       </span>
+                      <span class="fg-more"><span>ooo</span></span>
                     </span>
                     <span class="folder-badge zero" id="draftBadge">0</span>
                   </button>
