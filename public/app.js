@@ -328,6 +328,8 @@
     const panel = folderPanel();
     const toggle = $('folderToggle');
     if (!modal || !panel) return;
+    // 弹窗打开时提升所在区块层级，避免下方「收到的文件」卡片盖住发送按钮
+    document.body.classList.toggle('folder-modal-open', open);
     if (toggle) toggle.setAttribute('aria-expanded', String(open));
     if (open) {
       modal.hidden = false;

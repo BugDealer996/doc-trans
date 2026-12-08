@@ -304,6 +304,8 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
 .pc-send-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
 /* 点击文件夹后弹出的毛玻璃弹窗 */
+/* 弹窗打开时提升其所在区块，确保高于下方「收到的文件」列表卡片 */
+body.folder-modal-open .win-scan { position: relative; z-index: 50; }
 .folder-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; }
 .folder-modal[hidden] { display: none; }
 .folder-backdrop {
