@@ -637,6 +637,22 @@
         if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('drag-over');
       });
       dropzone.addEventListener('drop', () => dropzone.classList.remove('drag-over'));
+      // 点击卡片空白处 → 打开文件选择器；点文件夹图标仍走打开弹窗
+      const fileInput = $('draftFileInput');
+      dropzone.addEventListener('click', (event) => {
+        if (event.target.closest('.folder-toggle')) return;
+        if (!folderCreated || !peerReady) {
+          window.WBToast(window.WBText('peer_invalid'));
+          return;
+        }
+        if (fileInput) fileInput.click();
+      });
+      if (fileInput) {
+        fileInput.addEventListener('change', () => {
+          addLocalFiles(Array.from(fileInput.files || []));
+          fileInput.value = '';
+        });
+      }
     }
 
     // ESC 关闭弹窗，草稿状态保留
@@ -664,7 +680,11 @@
       return;
     }
     // 本地文件：进待发文件夹（不再直接上传进自己房间）
-    const files = Array.from(event.dataTransfer.files || []);
+    addLocalFiles(Array.from(event.dataTransfer.files || []));
+  }
+
+  // 本地文件入队：拖拽与点击选择共用
+  function addLocalFiles(files) {
     files.forEach((file, index) => {
       setTimeout(() => playSnap(file.name, file.size), index * 130);
       addDraft({ kind: 'local', file, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' });

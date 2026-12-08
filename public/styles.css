@@ -196,10 +196,12 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   overflow: hidden;
   transition: transform .3s cubic-bezier(.2,.9,.3,1.2), box-shadow .3s;
 }
+.draft-dropzone { cursor: pointer; }
 .draft-dropzone.drag-over {
   transform: scale(1.025);
   box-shadow: 0 28px 65px rgba(37,99,235,.18), inset 0 0 0 1.5px rgba(37,99,235,.38);
 }
+.draft-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .drop-hint { margin: 2px 0 0; font-size: 11.5px; font-weight: 650; letter-spacing: .15px; color: #8695ae; }
 .snap-stage { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .snap-card {
@@ -300,24 +302,24 @@ main { position: relative; z-index: 1; padding: 48px 0 0; }
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 20px 14px;
-  border-bottom: 1px solid rgba(255,255,255,.22);
+  border-bottom: 1px solid rgba(203,216,246,.7);
 }
-.fm-head strong { font-size: 15px; font-weight: 800; color: #ffffff; text-shadow: 0 1px 3px rgba(10,30,70,.3); }
+.fm-head strong { font-size: 15px; font-weight: 800; color: #2f3d59; }
 .fm-close {
   width: 30px; height: 30px; border: 0; border-radius: 9px; cursor: pointer;
-  background: rgba(255,255,255,.18); color: #ffffff; font-size: 20px; line-height: 1;
+  background: rgba(37,99,235,.08); color: #6b7891; font-size: 20px; line-height: 1;
   display: grid; place-items: center; transition: background .18s, color .18s;
 }
-.fm-close:hover { background: rgba(255,255,255,.3); color: #fff; }
+.fm-close:hover { background: rgba(37,99,235,.16); color: #2f3d59; }
 .folder-inner { position: relative; z-index: 1; padding: 16px 20px 8px; }
 .fm-foot {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   padding: 12px 20px 18px;
 }
-.fm-foot .folder-delete { margin-right: auto; background: rgba(255,255,255,.2); color: #fff; border-color: rgba(255,255,255,.3); }
-.fm-foot .folder-delete:hover { background: rgba(255,255,255,.32); color: #fff; }
-.draft-empty { margin: 0; padding: 10px 4px; font-size: 11px; color: rgba(255,255,255,.8); text-align: center; line-height: 1.6; }
+.fm-foot .folder-delete { margin-right: auto; background: rgba(37,99,235,.06); color: #8a97ad; border-color: rgba(203,216,246,.9); }
+.fm-foot .folder-delete:hover { background: #faf1f0; color: #c05651; border-color: #f1c9c7; }
+.draft-empty { margin: 0; padding: 10px 4px; font-size: 11px; color: #8695ae; text-align: center; line-height: 1.6; }
 .draft-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .draft-item {
   display: grid; grid-template-columns: 22px minmax(0,1fr) 26px; align-items: center; gap: 10px;

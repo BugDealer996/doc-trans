@@ -219,24 +219,23 @@
     '  vec2 ctr = iRes * 0.5;',
     '  float d = sdRR(fc - ctr, ctr - vec2(1.0), uRadius);',
     '  if(d > 1.0){',
-    '    float sh = exp(-d/10.0) * 0.18;',
-    '    gl_FragColor = vec4(0.12,0.24,0.46, sh); return;',
+    '    float sh = exp(-d/10.0) * 0.16;',
+    '    gl_FragColor = vec4(0.55,0.63,0.78, sh); return;',
     '  }',
-    // 深蓝磨砂底 + 缓慢流动噪点
+    // 无色磨砂底 + 缓慢流动噪点
     '  float t = uTime*0.08;',
     '  float g1 = vnoise(fc*0.06 + vec2(t,-t)) - 0.5;',
     '  float g2 = vnoise(fc*0.02 - t) - 0.5;',
-    '  vec3 col = mix(vec3(0.16,0.29,0.47), vec3(0.24,0.39,0.60), uv.y);',
-    '  col += vec3(0.05,0.09,0.15) * (uv.x*0.5 + uv.y*0.5);',
-    '  col += vec3(g1*0.05 + g2*0.04);',
+    '  vec3 col = mix(vec3(0.94,0.96,1.0), vec3(0.99,0.99,1.0), uv.y);',
+    '  col += vec3(g1*0.025 + g2*0.02);',
     // 镜下柔光
-    '  float sheen = smoothstep(0.1,0.95, uv.x*0.55 + (1.0-uv.y)*0.45) * 0.10;',
-    '  col += vec3(0.6,0.75,0.95)*sheen;',
+    '  float sheen = smoothstep(0.1,0.95, uv.x*0.55 + (1.0-uv.y)*0.45) * 0.06;',
+    '  col += vec3(sheen);',
     // 边框亮线
     '  float rim = smoothstep(-3.0,-0.5,d) * (1.0 - smoothstep(-0.5,1.5,d));',
-    '  col = mix(col, vec3(0.85,0.92,1.0), rim*0.75);',
+    '  col = mix(col, vec3(1.0), rim*0.9);',
     '  float aa = 1.0 - smoothstep(-1.0,1.0,d);',
-    '  gl_FragColor = vec4(col, aa);',
+    '  gl_FragColor = vec4(col, aa*0.96);',
     '}',
   ].join('\n');
 
