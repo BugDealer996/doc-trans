@@ -15,7 +15,7 @@ app.disable('x-powered-by');
 
 const PORT = Number(process.env.PORT) || 3000;
 const STORE_ROOT = path.join(os.tmpdir(), 'doc-trans-rooms');
-const ROOM_TTL_MS = 90_000;          // 心跳停止 90 秒后销毁房间
+const ROOM_TTL_MS = 10 * 60 * 1000;  // 心跳停止 10 分钟后销毁房间（容忍后台标签页被浏览器冻结）
 const MAX_FILE_BYTES = 1024 * 1024 * 1024; // 单文件 1 GB
 const MAX_FILES = 200;
 const ID_RE = /^[A-Za-z0-9]{6}$/;    // 6 位收件码：26 字母 + 10 数字

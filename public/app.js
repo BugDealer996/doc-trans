@@ -165,11 +165,34 @@
     window.WBToast(message);
   }
 
+  // 房间被回收后自动重建，避免后台标签页被冻结导致"切回来房间没了"
+  let reviving = false;
+  async function reviveRoom() {
+    if (reviving || dead) return;
+    reviving = true;
+    try {
+      const res = await fetch(api('/api/rooms'), { method: 'POST', cache: 'no-store' });
+      if (!res.ok) throw new Error('revive failed');
+      const data = await res.json();
+      roomId = data.id;
+      known.clear();
+      $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
+      $('roomCode').textContent = roomId;
+      const navShortcut = $('navShortcut');
+      if (navShortcut) navShortcut.href = api('/shortcut.html') + '&room=' + encodeURIComponent(roomId);
+      window.WBToast(window.WBText('toast_revived'));
+    } catch (_) {
+      fatal(window.WBText('toast_dead'));
+    } finally {
+      reviving = false;
+    }
+  }
+
   async function poll() {
     if (!roomId || dead) return;
     try {
       const res = await fetch(api(`/api/rooms/${roomId}/files`), { cache: 'no-store' });
-      if (res.status === 410) return fatal(window.WBText('toast_dead'));
+      if (res.status === 410) return reviveRoom();
       if (!res.ok) return;
       const data = await res.json();
       const files = data.files || [];
@@ -662,7 +685,12 @@
   }
 
   function handleDrop(event) {
-    if (!roomId || dead) return;
+    if (!roomId || dead) {
+      // 房间刚被回收：后台自愈重建，提示用户稍后重拖（本次拖入的文件随旧房间已失效）
+      reviveRoom();
+      window.WBToast(window.WBText('toast_reviving'));
+      return;
+    }
     // 必须先输入对方存在的 6 位码、生成文件夹后，才允许放入待发文件
     if (!folderCreated || !peerReady) {
       window.WBToast(window.WBText('peer_invalid'));
@@ -761,34 +789,53 @@
 
   const overlay = $('dropOverlay');
   let dragDepth = 0;
+  let dragWatchdog = 0;
   const hasFiles = (event) => Array.from((event.dataTransfer && event.dataTransfer.types) || []).includes('Files');
+  // event.target 可能是 window/document，contains 只接受 Node，必须先判断类型
+  const inZone = (target) => !!(target && target.nodeType && $('draftDropzone') && $('draftDropzone').contains(target));
+  // 兜底：无论 drop / dragend 是否触发，一段时间没有拖拽动作就强制收起遮罩
+  const hideOverlay = () => {
+    clearTimeout(dragWatchdog);
+    dragDepth = 0;
+    overlay.classList.remove('show');
+    const zone = $('draftDropzone');
+    if (zone) zone.classList.remove('drag-over');
+  };
+  const armWatchdog = () => {
+    clearTimeout(dragWatchdog);
+    dragWatchdog = setTimeout(hideOverlay, 1200);
+  };
 
   window.addEventListener('dragenter', (event) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
-    const zone = $('draftDropzone');
+    armWatchdog();
     // 拖到浅色卡片区时只高亮卡片，不用全屏遮罩盖住它
-    if (zone && zone.contains(event.target)) return;
+    if (inZone(event.target)) {
+      hideOverlay();
+      return;
+    }
     dragDepth += 1;
     overlay.classList.add('show');
   });
   window.addEventListener('dragover', (event) => {
     if (hasFiles(event)) event.preventDefault();
-    const zone = $('draftDropzone');
-    if (zone && event.target && zone.contains(event.target)) overlay.classList.remove('show');
+    armWatchdog();
+    if (inZone(event.target)) hideOverlay();
   });
   window.addEventListener('dragleave', () => {
     dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) overlay.classList.remove('show');
+    if (dragDepth === 0) hideOverlay();
   });
+  // dragend 在拖拽被取消（拖出窗口松手）时也会触发，必须兜底清理
+  window.addEventListener('dragend', hideOverlay);
   window.addEventListener('drop', async (event) => {
-    // 文件夹面板内的 drop 由它自己处理
+    // 无条件先收起遮罩，任何提前 return 都不能让遮罩卡住
+    hideOverlay();
     const panel = folderPanel();
-    if (panel && panel.contains(event.target)) return;
+    if (panel && event.target && event.target.nodeType && panel.contains(event.target)) return;
     if (!hasFiles(event) && !event.dataTransfer.getData('application/x-feed-forward')) return;
     event.preventDefault();
-    dragDepth = 0;
-    overlay.classList.remove('show');
     handleDrop(event);
   });
 
