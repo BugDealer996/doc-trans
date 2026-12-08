@@ -2,16 +2,28 @@
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const rawCode = new URLSearchParams(location.search).get('sharecode') || '';
-  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : '';
-  const api = (url) => url + (sharecode ? (url.includes('?') ? '&' : '?') + 'sharecode=' + encodeURIComponent(sharecode) : '');
+  const sharecode = /^[A-Za-z0-9_-]{1,64}$/.test(rawCode) ? rawCode : 'B62JPKXKBW';
+  const api = (url) => url + (url.includes('?') ? '&' : '?') + 'sharecode=' + encodeURIComponent(sharecode);
 
-  let roomId = null;
+  let roomId = null;        // 本页的 6 位收件码
   let known = new Set();
   let currentFiles = [];
   const rowMap = new Map(); // fileId -> { row, name, meta, note, down, file }
   let pollTimer = null;
   let pingTimer = null;
   let dead = false;
+
+  // 待发文件夹状态：每项 { key, kind:'local'|'forward', file?, name, size, mime, room?, fileId?, message }
+  let drafts = [];
+  let draftSeq = 0;
+  let folderOpen = false;
+  let folderCreated = false;   // 对方存在验证通过后，待发文件夹才生成
+  let folderCode = '';         // 文件夹绑定的对方码
+  let peerReady = false;       // 对方当前是否在线
+  let peerTimer = null;
+  let sending = false;
+  let folderGlass = null;   // WebGL 液态玻璃文件夹
+  let panelGlass = null;    // WebGL 弹窗磨砂玻璃
 
   const DOWNLOAD_ICON = '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
   const TRASH_ICON = '<path d="M5 7h14M9 7V5h6v2m-8 0 1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -33,6 +45,8 @@
 
   function createRow(file) {
     const row = document.createElement('li');
+    row.setAttribute('draggable', 'true');
+    row.title = window.WBText('drag_forward_hint') || '拖动可转发到待发文件夹';
     const kind = window.WBKind(file.name);
     const icon = document.createElement('div');
     icon.className = 'file-icon' + (kind.cls ? ' ' + kind.cls : '');
@@ -62,6 +76,16 @@
         poll();
       }
     });
+
+    // 拖动收到文件 → 转发进待发文件夹
+    row.addEventListener('dragstart', (event) => {
+      event.dataTransfer.setData('application/x-feed-forward', JSON.stringify({
+        room: roomId, fileId: file.id, name: file.name, size: file.size, mime: file.mime,
+      }));
+      event.dataTransfer.effectAllowed = 'copy';
+      row.classList.add('dragging');
+    });
+    row.addEventListener('dragend', () => row.classList.remove('dragging'));
 
     row.append(icon, info, down, remove);
     const entry = { row, name, meta, note, down, remove, icon, file: {} };
@@ -171,6 +195,431 @@
     fetch(api(`/api/rooms/${roomId}/ping`), { method: 'POST', cache: 'no-store' }).catch(() => {});
   }
 
+  /* ---------------- 6 位收件码 ---------------- */
+  function normCode(value) {
+    return String(value || '').trim().toUpperCase();
+  }
+
+  // 六个方格子：逐格输入 / 自动跳格 / 退格回退 / 粘贴整段码
+  function codeCells() { return Array.from(document.querySelectorAll('.code-cell')); }
+
+  function readPeerCode() {
+    return codeCells().map((c) => (c.value || '').toUpperCase()).join('');
+  }
+
+  function writePeerCode(code) {
+    const chars = normCode(code).replace(/[^A-Z0-9]/g, '').slice(0, 6).split('');
+    codeCells().forEach((c, i) => {
+      c.value = chars[i] || '';
+      c.classList.toggle('filled', !!chars[i]);
+    });
+    const peer = $('peerCode');
+    if (peer) peer.value = chars.join('');
+    return chars.join('');
+  }
+
+  function paintGrid(state) {
+    const grid = $('codeGrid');
+    if (!grid) return;
+    grid.classList.toggle('valid', state === 'valid');
+    grid.classList.toggle('invalid', state === 'invalid');
+  }
+
+  function bindCodeCells() {
+    const cells = codeCells();
+    if (!cells.length) return;
+    const commit = (focusIndex) => {
+      const code = readPeerCode();
+      const peer = $('peerCode');
+      if (peer) peer.value = code;
+      cells.forEach((c) => c.classList.toggle('filled', !!c.value));
+      if (typeof focusIndex === 'number' && cells[focusIndex]) cells[focusIndex].focus();
+      clearTimeout(peerTimer);
+      peerTimer = setTimeout(checkPeer, 320);
+      refreshSendBtn();
+    };
+    cells.forEach((cell, i) => {
+      cell.addEventListener('input', () => {
+        const clean = normCode(cell.value).replace(/[^A-Z0-9]/g, '');
+        if (clean.length > 1) {
+          // 粘贴进单格：把整段分发到六格
+          writePeerCode(clean);
+          commit(Math.min(i + clean.length, 5));
+          return;
+        }
+        cell.value = clean;
+        if (clean) {
+          cell.classList.remove('tap');
+          void cell.offsetWidth;
+          cell.classList.add('tap');
+        }
+        if (clean && i < cells.length - 1) commit(i + 1);
+        else commit();
+      });
+      cell.addEventListener('keydown', (event) => {
+        if (event.key === 'Backspace' && !cell.value && i > 0) {
+          event.preventDefault();
+          cells[i - 1].value = '';
+          commit(i - 1);
+        } else if (event.key === 'ArrowLeft' && i > 0) {
+          event.preventDefault(); cells[i - 1].focus();
+        } else if (event.key === 'ArrowRight' && i < cells.length - 1) {
+          event.preventDefault(); cells[i + 1].focus();
+        }
+      });
+      cell.addEventListener('focus', () => cell.select());
+    });
+    // 整段粘贴到任意一格
+    cells.forEach((cell) => {
+      cell.addEventListener('paste', (event) => {
+        const text = (event.clipboardData || window.clipboardData).getData('text') || '';
+        const clean = normCode(text).replace(/[^A-Z0-9]/g, '');
+        if (clean.length >= 2) {
+          event.preventDefault();
+          writePeerCode(clean);
+          commit(Math.min(5, clean.length));
+        }
+      });
+    });
+  }
+
+  async function copyMyCode(event) {
+    if (!roomId) return;
+    try {
+      await navigator.clipboard.writeText(roomId);
+    } catch (_) {
+      window.prompt(window.WBText('prompt_copy'), roomId);
+      return;
+    }
+    const btn = event && event.currentTarget;
+    if (btn) {
+      btn.classList.add('copied');
+      setTimeout(() => btn.classList.remove('copied'), 1400);
+    }
+    window.WBToast(window.WBText('toast_code_copied'));
+  }
+
+  /* ---------------- 待发文件夹 ---------------- */
+  function folderPanel() { return $('folderPanel'); }
+
+  function setFolderOpen(open) {
+    folderOpen = open;
+    const modal = $('folderModal');
+    const panel = folderPanel();
+    const toggle = $('folderToggle');
+    if (!modal || !panel) return;
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      modal.hidden = false;
+      panel.hidden = false;
+      // 重新触发弹窗入场动画
+      panel.style.animation = 'none';
+      void panel.offsetWidth;
+      panel.style.animation = '';
+      if (panelGlass) { panelGlass.setActive(true); panelGlass.refresh(); }
+    } else {
+      modal.hidden = true;
+      if (panelGlass) panelGlass.setActive(false);
+    }
+    panel.classList.toggle('open', open);
+    panel.classList.toggle('closed', !open);
+    document.body.classList.toggle('folder-open', open);
+  }
+
+  function addDraft(item) {
+    item.key = 'd' + (++draftSeq);
+    item.message = item.message || '';
+    drafts.push(item);
+    renderDrafts();
+    window.WBToast(window.WBText('toast_added_draft', { name: item.name }));
+    if (window.WBMotion) window.WBMotion.impact($('folderToggle'));
+    if (!folderOpen) setFolderOpen(true);
+  }
+
+  // 对方存在 → 生成文件夹；删除 → 完全重置回到只有输入框的状态
+  function revealFolder(code) {
+    folderCreated = true;
+    folderCode = code;
+    const zone = $('folderZone');
+    if (zone) zone.hidden = false;
+    window.WBToast(window.WBText('toast_folder_created'));
+  }
+
+  // 清空草稿与文件夹，但不动输入框（换码时用）
+  function clearFolder() {
+    folderCreated = false;
+    folderCode = '';
+    peerReady = false;
+    drafts = [];
+    draftSeq = 0;
+    folderOpen = false;
+    const zone = $('folderZone');
+    if (zone) zone.hidden = true;
+    const modal = $('folderModal');
+    if (modal) modal.hidden = true;
+    const panel = $('folderPanel');
+    if (panel) { panel.hidden = true; panel.classList.remove('open'); panel.classList.add('closed'); }
+    const toggle = $('folderToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('folder-open');
+    renderDrafts();
+  }
+
+  // 删除文件夹：连对方码一起清空，回到只有六个空格子的初始状态
+  function resetFolder() {
+    clearTimeout(peerTimer);
+    clearFolder();
+    const peer = $('peerCode');
+    if (peer) { peer.value = ''; peer.classList.remove('valid', 'invalid'); }
+    writePeerCode('');
+    paintGrid('');
+    const status = $('peerStatus');
+    if (status) { status.className = 'peer-status'; status.textContent = ''; }
+  }
+
+  function renderDrafts() {
+    const list = $('draftList');
+    const empty = $('draftEmpty');
+    if (!list) return;
+    list.innerHTML = '';
+    drafts.forEach((d, index) => {
+      const li = document.createElement('li');
+      li.className = 'draft-item';
+      li.style.setProperty('--delay', (index * 55) + 'ms');
+      li.style.setProperty('--rot', (index % 2 === 0 ? -2.5 : 2.5) + 'deg');
+
+      const kind = window.WBKind(d.name);
+      const ico = document.createElement('span');
+      ico.className = 'd-ico';
+      ico.textContent = kind.label;
+
+      const mid = document.createElement('div');
+      mid.className = 'draft-mid';
+      const strong = document.createElement('strong');
+      strong.textContent = d.name;
+      strong.title = d.name;
+      const meta = document.createElement('span');
+      meta.className = 'd-meta';
+      const srcLabel = d.kind === 'forward' ? window.WBText('draft_forward') : window.WBText('draft_local');
+      meta.textContent = srcLabel + ' · ' + window.WBFormatSize(d.size);
+      const note = document.createElement('input');
+      note.className = 'd-note';
+      note.type = 'text';
+      note.maxLength = 200;
+      note.placeholder = window.WBText('note_placeholder');
+      note.value = d.message || '';
+      note.addEventListener('input', () => { d.message = note.value; });
+      mid.append(strong, meta, note);
+
+      const remove = document.createElement('button');
+      remove.className = 'd-remove';
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.title = window.WBText('delete');
+      remove.addEventListener('click', () => {
+        drafts = drafts.filter((x) => x.key !== d.key);
+        renderDrafts();
+      });
+
+      li.append(ico, mid, remove);
+      list.appendChild(li);
+    });
+
+    if (empty) empty.hidden = drafts.length > 0;
+    const badge = $('draftBadge');
+    badge.textContent = String(drafts.length);
+    badge.classList.toggle('zero', drafts.length === 0);
+    if (folderGlass) folderGlass.setFilled(drafts.length > 0);
+    const fsub = document.querySelector('.folder-sub');
+    if (fsub) fsub.textContent = drafts.length > 0
+      ? window.WBText('folder_has_files', { n: drafts.length })
+      : window.WBText('folder_sub');
+    refreshSendBtn();
+  }
+
+  function refreshSendBtn() {
+    const btn = $('pcSendBtn');
+    if (!btn) return;
+    const code = normCode($('peerCode').value);
+    const ok = /^[A-Z0-9]{6}$/.test(code) && folderCreated && peerReady && drafts.length > 0 && !sending && !dead;
+    btn.disabled = !ok;
+    btn.textContent = sending ? window.WBText('send_busy') : window.WBText('send');
+  }
+
+  // 探测对方收件码是否存在：存在才生成文件夹，不存在则提示且不生成
+  async function checkPeer() {
+    const code = normCode($('peerCode').value);
+    const status = $('peerStatus');
+    status.className = 'peer-status';
+    peerReady = false;
+    const peer = $('peerCode');
+    // 已生成文件夹但对方码被改掉：清掉旧草稿，避免误发给新对象
+    if (folderCreated && code !== folderCode) clearFolder();
+    if (!code) {
+      status.textContent = window.WBText('peer_hint');
+      if (peer) peer.classList.remove('valid', 'invalid');
+      paintGrid('');
+      refreshSendBtn();
+      return;
+    }
+    if (!/^[A-Z0-9]{6}$/.test(code)) {
+      status.textContent = window.WBText('peer_invalid');
+      if (peer) { peer.classList.remove('valid'); peer.classList.add('invalid'); }
+      paintGrid('invalid');
+      refreshSendBtn();
+      return;
+    }
+    status.textContent = window.WBText('peer_checking');
+    try {
+      const res = await fetch(api(`/api/drop/${code}`), { cache: 'no-store' });
+      const data = await res.json();
+      const on = !!data.ready;
+      peerReady = on;
+      status.className = 'peer-status ' + (on ? 'on' : 'off');
+      status.textContent = window.WBText(on ? 'peer_online' : 'peer_not_found');
+      if (peer) { peer.classList.toggle('valid', on); peer.classList.toggle('invalid', !on); }
+      paintGrid(on ? 'valid' : 'invalid');
+      if (on && !folderCreated) revealFolder(code); // 对方存在，生成待发文件夹
+    } catch (_) {
+      status.className = 'peer-status off';
+      status.textContent = window.WBText('peer_not_found');
+      if (peer) { peer.classList.remove('valid'); peer.classList.add('invalid'); }
+      paintGrid('invalid');
+    }
+    refreshSendBtn();
+  }
+
+  async function sendDrafts() {
+    const code = normCode($('peerCode').value);
+    if (!/^[A-Z0-9]{6}$/.test(code) || !folderCreated || !peerReady || code !== folderCode || !drafts.length || sending) return;
+    if (code === roomId) {
+      window.WBToast(window.WBText('peer_invalid'));
+      return;
+    }
+    sending = true;
+    refreshSendBtn();
+    try {
+      const form = new FormData();
+      const meta = drafts.map((d) => ({
+        kind: d.kind,
+        name: d.name,
+        message: d.message || '',
+        ...(d.kind === 'forward' ? { room: d.room, fileId: d.fileId } : {}),
+      }));
+      form.append('meta', JSON.stringify(meta));
+      drafts.filter((d) => d.kind === 'local' && d.file).forEach((d) => {
+        form.append('files', d.file, d.name);
+      });
+      const res = await fetch(api(`/api/send/${code}`), { method: 'POST', body: form });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        window.WBToast(data.error === 'no_receiver' ? window.WBText('toast_peer_gone') : window.WBText('toast_send_fail'));
+        return;
+      }
+      const n = drafts.length;
+      drafts = [];
+      renderDrafts();
+      window.WBConfetti();
+      window.WBToast(window.WBText('toast_sent', { n, code }));
+      checkPeer();
+    } catch (_) {
+      window.WBToast(window.WBText('toast_send_fail'));
+    } finally {
+      sending = false;
+      refreshSendBtn();
+    }
+  }
+
+  function bindSendUI() {
+    bindCodeCells();
+    const codeBtn = $('roomCodeBtn');
+    if (codeBtn) codeBtn.addEventListener('click', copyMyCode);
+
+    const del = $('folderDelete');
+    if (del) del.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (drafts.length && !window.confirm(window.WBText('confirm_delete_folder'))) return;
+      resetFolder();
+      window.WBToast(window.WBText('toast_folder_deleted'));
+    });
+
+    const toggle = $('folderToggle');
+    if (toggle) toggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setFolderOpen(!folderOpen);
+    });
+
+    const closeBtn = $('folderClose');
+    if (closeBtn) closeBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setFolderOpen(false);
+    });
+
+    const backdrop = $('folderBackdrop');
+    if (backdrop) backdrop.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setFolderOpen(false);
+    });
+
+    const peer = $('peerCode');
+    if (peer) {
+      peer.addEventListener('input', () => {
+        peer.value = normCode(peer.value).slice(0, 6);
+        clearTimeout(peerTimer);
+        peerTimer = setTimeout(checkPeer, 450);
+        refreshSendBtn();
+      });
+    }
+
+    const sendBtn = $('pcSendBtn');
+    if (sendBtn) sendBtn.addEventListener('click', sendDrafts);
+
+    const panel = folderPanel();
+    if (panel) {
+      panel.addEventListener('click', (event) => event.stopPropagation());
+      panel.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        panel.classList.add('drag-over');
+      });
+      panel.addEventListener('dragleave', () => panel.classList.remove('drag-over'));
+      panel.addEventListener('drop', (event) => {
+        event.preventDefault();
+        panel.classList.remove('drag-over');
+        handleDrop(event);
+      });
+    }
+
+    // ESC 关闭弹窗，草稿状态保留
+    document.addEventListener('keydown', (event) => {
+      if (folderOpen && event.key === 'Escape') setFolderOpen(false);
+    });
+  }
+
+  function handleDrop(event) {
+    if (!roomId || dead) return;
+    // 必须先输入对方存在的 6 位码、生成文件夹后，才允许放入待发文件
+    if (!folderCreated || !peerReady) {
+      window.WBToast(window.WBText('peer_invalid'));
+      return;
+    }
+    if (!event.dataTransfer) return;
+    // 转发：从「收到的文件」拖来的条目
+    const forward = event.dataTransfer.getData('application/x-feed-forward');
+    if (forward) {
+      try {
+        const f = JSON.parse(forward);
+        addDraft({ kind: 'forward', name: f.name, size: f.size, mime: f.mime, room: f.room, fileId: f.fileId });
+      } catch (_) {}
+      return;
+    }
+    // 本地文件：进待发文件夹（不再直接上传进自己房间）
+    const files = Array.from(event.dataTransfer.files || []);
+    files.forEach((file) => {
+      addDraft({ kind: 'local', file, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' });
+    });
+  }
+
+  /* ---------------- 初始化 ---------------- */
   async function init() {
     clearInterval(pollTimer);
     clearInterval(pingTimer);
@@ -184,10 +633,23 @@
       const data = await res.json();
       roomId = data.id;
       $('qrImg').src = api(`/api/rooms/${roomId}/qr.svg?t=${Date.now()}`);
+      $('roomCode').textContent = roomId;
+      const navShortcut = $('navShortcut');
+      if (navShortcut) navShortcut.href = api('/shortcut.html') + '&room=' + encodeURIComponent(roomId);
       $('liveText').textContent = window.WBText('live_online');
       $('streamPanel').classList.remove('dead');
       $('emptyState').querySelector('p').textContent = window.WBText('empty_title');
       render([]);
+      if (!folderGlass && window.WBFolderGlass) {
+        folderGlass = window.WBFolderGlass.mount($('folderCanvas'));
+        if (!panelGlass) panelGlass = window.WBFolderGlass.mountPanel($('fmGlass'));
+        if (panelGlass) panelGlass.setActive(false);
+      }
+      clearFolder();
+      writePeerCode('');
+      paintGrid('');
+      const status = $('peerStatus');
+      if (status) { status.className = 'peer-status'; status.textContent = ''; }
       poll();
       pollTimer = setInterval(poll, 1500);
       pingTimer = setInterval(ping, 20_000);
@@ -200,7 +662,7 @@
 
   async function copyLink(event) {
     if (!roomId) return;
-    const link = location.origin + '/u/' + roomId + (sharecode ? '?sharecode=' + encodeURIComponent(sharecode) : '');
+    const link = location.origin + '/u/' + roomId + '?sharecode=' + encodeURIComponent(sharecode);
     try {
       await navigator.clipboard.writeText(link);
     } catch (_) {
@@ -243,23 +705,14 @@
     if (dragDepth === 0) overlay.classList.remove('show');
   });
   window.addEventListener('drop', async (event) => {
-    if (!hasFiles(event)) return;
+    // 文件夹面板内的 drop 由它自己处理
+    const panel = folderPanel();
+    if (panel && panel.contains(event.target)) return;
+    if (!hasFiles(event) && !event.dataTransfer.getData('application/x-feed-forward')) return;
     event.preventDefault();
     dragDepth = 0;
     overlay.classList.remove('show');
-    if (!roomId || dead || !event.dataTransfer.files.length) return;
-    const form = new FormData();
-    Array.from(event.dataTransfer.files).forEach((file) => form.append('files', file));
-    try {
-      const res = await fetch(api(`/api/rooms/${roomId}/upload`), { method: 'POST', body: form });
-      if (res.ok) {
-        window.WBConfetti();
-        window.WBToast(window.WBText('toast_delivered'));
-        poll();
-      }
-    } catch (_) {
-      // 网络异常时保持房间状态，用户可重新拖入
-    }
+    handleDrop(event);
   });
 
   $('downloadAll').addEventListener('click', () => {
@@ -293,5 +746,6 @@
     if (event.persisted) init();
   });
 
+  bindSendUI();
   init();
 })();

@@ -22,28 +22,17 @@
     })
     .catch(showExpired);
 
-  // 玻璃气泡场：真实照片球面折射纹理 + 浮力/阻尼/磁吸/碰撞物理引擎
+  // 用户要求：不要任何气泡场，画面只保留中间一个玻璃球（加号上传入口）
+  const canvas = $('refractCanvas');
+  if (canvas) canvas.hidden = true;
   const field = $('bubbleField');
-  const bubbles = window.WBBubbles
-    ? window.WBBubbles.create(field, {
-        originEl: $('uploadCore'),
-        refractCanvas: $('refractCanvas'),
-        minSize: 18,
-        maxSize: 62,
-        max: 70,
-        top: 8,
-        yShift: 96,
-        clusterTop: true,
-      })
-    : null;
-  if (bubbles) bubbles.seed(5);
+  if (field) field.hidden = true;
 
-  let swipeAt = 0;
-  let touchY = null;
-  let swipeStart = null;
   let entered = false;
   const main = $('uploadMain');
   const cue = $('swipeCue');
+  const introEl = $('intro');
+  const introApi = window.WBIntro;
   function applySwipeText(progress) {
     const g = Math.max(0, Math.min(1, progress));
     const title = document.querySelector('.drop-zone h1');
@@ -54,41 +43,20 @@
     }
     if (hint) hint.style.opacity = String(1 - 0.55 * g);
   }
+  // 点加号选完文件后，淡出开场、露出上传界面；全程无气泡
   function enterStage() {
     if (entered) return;
     entered = true;
+    // 保留 shader 球与其纹理文案（字在玻璃下方被折射），只关掉手势
+    if (introApi) {
+      if (introApi.setEnabled) introApi.setEnabled(false);
+    }
+    document.body.classList.add('intro-as-bg');
     main.classList.remove('stage-intro');
     main.classList.add('stage-ready');
-    // 转场后气泡从圆圈成批涌出，越过中上部磁吸区后在顶端聚成漏斗云团
-    if (bubbles) bubbles.burst(9, 58);
     setTimeout(() => applySwipeText(0), 420);
   }
-  cue.addEventListener('click', enterStage);
-  main.addEventListener('touchstart', (event) => {
-    touchY = event.touches[0] && event.touches[0].clientY;
-    swipeStart = touchY;
-  }, { passive: true });
-  main.addEventListener('touchmove', (event) => {
-    const y = event.touches[0] && event.touches[0].clientY;
-    if (!entered && swipeStart !== null) applySwipeText((swipeStart - y) / 150);
-    if (touchY !== null && y < touchY - 24) enterStage();
-    if (entered && Date.now() - swipeAt > 180) {
-      swipeAt = Date.now();
-      if (bubbles) bubbles.burst(3, 44);
-    }
-    touchY = y;
-  }, { passive: true });
-  main.addEventListener('touchend', () => {
-    touchY = null;
-    if (!entered) { swipeStart = null; applySwipeText(0); }
-  }, { passive: true });
-  main.addEventListener('wheel', (event) => {
-    if (event.deltaY < -10) enterStage();
-    if (entered && Date.now() - swipeAt > 180) {
-      swipeAt = Date.now();
-      if (bubbles) bubbles.burst(3, 44);
-    }
-  }, { passive: true });
+  window.addEventListener('wabi:enter', enterStage);
 
   const uploader = $('uploadCore');
   const ring = $('ringProgress');
@@ -109,7 +77,8 @@
     $('sendBar').hidden = count === 0;
     $('sendCount').textContent = count ? window.WBText('send_count', { n: count }) : '';
     $('folderCount').textContent = count;
-    $('folder').hidden = count === 0 && $('queue').children.length === 0;
+    const remaining = $('queue').querySelectorAll('li:not(.removing)').length;
+    $('folder').hidden = count === 0 && remaining === 0;
   }
 
   // 一批文件同时落入时合并成一次冲击，避免连续弹跳看起来像抖动
@@ -173,6 +142,20 @@
   function makeItem(file) {
     const li = document.createElement('li');
 
+    // 滑动删除的底层：红色删除区，左滑卡片后露出
+    const actions = document.createElement('div');
+    actions.className = 'q-actions';
+    const delBtn = document.createElement('button');
+    delBtn.className = 'q-del';
+    delBtn.type = 'button';
+    delBtn.setAttribute('aria-label', window.WBText('delete'));
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V5h6v2m-8 0 1 12h8l1-12"/><path d="M10 11v5m4-5v5"/></svg>';
+    actions.appendChild(delBtn);
+
+    // 前景：可横向滑动的玻璃卡片
+    const fg = document.createElement('div');
+    fg.className = 'q-fg';
+
     const top = document.createElement('div');
     top.className = 'q-top';
     const kind = window.WBKind(file.name);
@@ -203,11 +186,12 @@
     const bar = document.createElement('i');
     track.appendChild(bar);
 
-    li.append(top, note, track);
+    fg.append(top, note, track);
+    li.append(actions, fg);
     $('queue').prepend(li);
     if (window.WBMotion) window.WBMotion.enterQueue(li);
-    enableCardDrag(li);
-    return { li, state, bar, note };
+    enableSwipeDelete(li, fg, delBtn, file);
+    return { li, fg, state, bar, note };
   }
 
   function send(entry) {
@@ -242,7 +226,6 @@
         progress.set(item, 100);
         updateRing();
         window.WBConfetti();
-        if (bubbles) bubbles.burst(4, 32);
         window.WBToast(window.WBText('toast_delivered'));
         settle(true);
       } else {
@@ -289,40 +272,91 @@
     });
   }
 
-  // 触摸拖拽：卡片跟随手指，靠近投放区时吸附高亮
-  function enableCardDrag(li) {
-    let startY = 0, startX = 0, dx = 0, dy = 0, dragging = false;
-    const threshold = 8;
+  // 滑动删除：左滑露出红色删除区，松手超过阈值即移除该文件（并同步待发队列）
+  const SWIPE_OPEN = 76;   // 完全露出删除按钮的位移
+  const SWIPE_COMMIT = 46; // 松手后触发删除的位移阈值
+  function enableSwipeDelete(li, fg, delBtn, file) {
+    let startX = 0, startY = 0, dx = 0, dy = 0;
+    let dragging = false, horizontal = false, decided = false;
+    let opened = false;
+
+    function translate(x) {
+      fg.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    }
+    function setOpen(open) {
+      opened = open;
+      fg.style.transition = 'transform .24s cubic-bezier(.22,.9,.24,1)';
+      translate(open ? -SWIPE_OPEN : 0);
+    }
+
     li.addEventListener('pointerdown', (e) => {
       if (e.target.closest('input, button, a')) return;
-      if (li.classList.contains('sending')) return;
-      dragging = true;
-      startY = e.clientY; startX = e.clientX; dx = 0; dy = 0;
-      li.setPointerCapture(e.pointerId);
+      if (li.classList.contains('sending')) return; // 发送中的文件不允许滑删
+      dragging = true; decided = false; horizontal = false;
+      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0;
+      fg.style.transition = 'none';
+      try { li.setPointerCapture(e.pointerId); } catch (_) {}
     });
+
     li.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       dx = e.clientX - startX; dy = e.clientY - startY;
-      if (Math.abs(dy) < threshold && Math.abs(dx) < threshold) return;
-      li.classList.add('dragging');
-      li.style.transform = `translate(${dx}px, ${dy}px)`;
-      const box = drop.getBoundingClientRect();
-      const near = e.clientY < box.bottom + 60;
-      drop.classList.toggle('snap', near);
+      if (!decided) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        decided = true;
+        horizontal = Math.abs(dx) > Math.abs(dy);
+      }
+      if (!horizontal) return; // 纵向手势交还给页面滚动
+      e.preventDefault();
+      const base = opened ? -SWIPE_OPEN : 0;
+      let x = base + dx;
+      if (x > 0) x = x * 0.25;                              // 右滑有阻尼
+      if (x < -SWIPE_OPEN - 40) x = -SWIPE_OPEN - 40;        // 左滑上限
+      translate(x);
     });
-    const end = () => {
+
+    function end() {
       if (!dragging) return;
       dragging = false;
-      li.classList.remove('dragging');
-      li.style.transform = '';
-      drop.classList.remove('snap');
-    };
+      const base = opened ? -SWIPE_OPEN : 0;
+      const finalX = base + dx;
+      if (horizontal && finalX <= -SWIPE_COMMIT) {
+        removeFile(file);
+      } else {
+        setOpen(finalX <= -SWIPE_COMMIT * 0.5);
+      }
+    }
     li.addEventListener('pointerup', end);
     li.addEventListener('pointercancel', end);
+
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeFile(file);
+    });
+  }
+
+  // 从待发队列移除文件：同步 pending 数组、计数与界面
+  function removeFile(file) {
+    const idx = pending.findIndex((p) => p.file === file);
+    if (idx < 0) return;
+    const [entry] = pending.splice(idx, 1);
+    const li = entry.item.li;
+    li.classList.add('removing');
+    setTimeout(() => li.remove(), 240);
+    updateSendBar();
+    window.WBToast(window.WBText('toast_removed', { name: file.name }));
+    if (navigator.vibrate) navigator.vibrate(12);
   }
 
   const fileInput = $('fileInput');
   const drop = $('dropZone');
+
+  // 中间玻璃球里的加号就是上传入口：点它直接选文件
+  const lensPlus = $('lensPlus');
+  if (lensPlus) lensPlus.addEventListener('click', (event) => {
+    event.stopPropagation();
+    fileInput.click();
+  });
 
   // 微信/企业微信内置浏览器里 file input 经常被拦截，给出可操作的提示
   // i18n 会在 DOMContentLoaded 统一写入 data-i18n 文案，所以提示要排在它之后
@@ -353,6 +387,7 @@
     if (event.dataTransfer && event.dataTransfer.files.length) enqueue(event.dataTransfer.files);
   });
   fileInput.addEventListener('change', () => {
+    if (fileInput.files && fileInput.files.length) enterStage();
     enqueue(fileInput.files);
     fileInput.value = '';
   });

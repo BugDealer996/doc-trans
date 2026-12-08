@@ -4,47 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Feed · 扫码即传</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261208j&sharecode=B62JPKXKBW" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261210j&sharecode=B62JPKXKBW" />
   <script>document.documentElement.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';</script>
-  <link rel="stylesheet" href="/styles.css?v=20261208j&sharecode=B62JPKXKBW" />
+  <link rel="stylesheet" href="/styles.css?v=20261210j&sharecode=B62JPKXKBW" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body class="tool-page" data-title="title_desktop">
-  <!-- 开场：整屏玻璃透镜折射真实内容（Wabi 同款算法），上划收拢进入 -->
-  <div class="intro" id="intro">
-    <div class="intro-scene" id="introScene">
-      <div class="intro-copy" id="introCopy">
-        <span data-i18n="intro_line1">一个全新的</span>
-        <span data-i18n="intro_line2">文件传输方式。</span>
-      </div>
-      <div class="intro-meet" id="introMeet">
-        <strong data-i18n="intro_meet">认识 Feed。</strong>
-        <span data-i18n="intro_meet_sub">第一个个人文件平台。</span>
-      </div>
-      <div class="intro-floaters" id="introFloaters" aria-hidden="true"></div>
-    </div>
-    <div class="intro-lens-refract" id="introLensRefract" aria-hidden="true"></div>
-    <div class="intro-lens-body" id="introLensBody" aria-hidden="true">
-      <div class="intro-lens-content" id="introLensContent">
-        <strong data-i18n="intro_meet">认识 Feed。</strong>
-      </div>
-      <div class="intro-lens-caustic"></div>
-    </div>
-    <div class="intro-rim" id="introRim" aria-hidden="true"></div>
-    <div class="intro-spectrum" id="introSpectrum" aria-hidden="true"></div>
-    <button class="intro-enter" id="introEnter" type="button">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-i18n="intro_enter">向上滑动进入</span>
-    </button>
-  </div>
+  <canvas class="lg-desktop-canvas" id="lgDesktop" aria-hidden="true"></canvas>
 
   <header class="topbar">
     <div class="site topbar-inner">
       <div class="brand">
-        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261208j&sharecode=B62JPKXKBW" alt="" /></span>
+        <span class="brand-mark"><img class="logo" src="/favicon.svg?v=20261210j&sharecode=B62JPKXKBW" alt="" /></span>
         <span data-i18n="brand">Feed</span>
       </div>
-      <button class="nav-btn" id="navCopyBtn" type="button"><span data-i18n="nav_cta">复制链接</span></button>
+      <span class="topbar-spacer"></span>
     </div>
   </header>
 
@@ -60,12 +34,57 @@
         </div>
 
         <div class="win-scan">
-          <div class="qr-stage"><img id="qrImg" alt="QR code" /></div>
-          <div class="scan-copy">
-            <h1 data-i18n="scan_headline">用手机扫这个码</h1>
-            <p data-i18n="scan_sub">扫码后选择文件，可附一句留言</p>
-            <span class="live" id="liveText" data-i18n="live_creating">生成房间中</span>
-          </div>
+          <!-- 上：二维码 + 文案 -->
+          <section class="scan-block">
+            <div class="qr-frame"><div class="qr-stage"><img id="qrImg" alt="QR code" /></div></div>
+            <div class="scan-copy">
+              <h1 data-i18n="scan_headline">用手机扫这个码</h1>
+              <p data-i18n="scan_sub">扫码后选择文件，可附一句留言</p>
+              <span class="live" id="liveText" data-i18n="live_creating">生成房间中</span>
+            </div>
+          </section>
+
+          <!-- 下：电脑互传 -->
+          <section class="pc-send" id="pcSend">
+              <div class="code-grid" id="codeGrid" role="group" aria-label="对方的6位收件码">
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第1位" />
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第2位" />
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第3位" />
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第4位" />
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第5位" />
+                <input class="code-cell" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="第6位" />
+              </div>
+              <p class="pc-caption" data-i18n="pc_head">输入其他 PC 的 6 位收件码</p>
+              <input class="peer-input" id="peerCode" type="text" maxlength="6" autocomplete="off" spellcheck="false" tabindex="-1" aria-hidden="true" />
+              <div class="peer-status" id="peerStatus"></div>
+              <!-- 验证有效后只出现这一枚文件夹 -->
+              <div class="folder-zone" id="folderZone" hidden>
+                <button class="folder-toggle" id="folderToggle" type="button" aria-expanded="false" data-i18n-title="draft_folder" title="待发文件夹">
+                  <canvas class="folder-canvas" id="folderCanvas" aria-hidden="true"></canvas>
+                  <span class="folder-badge zero" id="draftBadge">0</span>
+                </button>
+                <div class="folder-modal" id="folderModal" hidden>
+                  <div class="folder-backdrop" id="folderBackdrop"></div>
+                  <div class="folder-panel" id="folderPanel" role="dialog" aria-modal="true" aria-label="待发文件夹">
+                    <canvas class="fm-glass" id="fmGlass" aria-hidden="true"></canvas>
+                    <div class="fm-head">
+                      <strong data-i18n="draft_folder">待发文件夹</strong>
+                      <button class="fm-close" id="folderClose" type="button" aria-label="关闭">×</button>
+                    </div>
+                    <div class="folder-inner">
+                      <p class="draft-empty" id="draftEmpty" data-i18n="draft_empty">把本地文件拖到这里，或从下面「收到的文件」拖进来转发</p>
+                      <ul class="draft-list" id="draftList"></ul>
+                    </div>
+                    <div class="fm-foot">
+                      <button class="folder-delete" id="folderDelete" type="button" data-i18n-title="delete_folder" title="删除文件夹" aria-label="删除文件夹">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2m-8 0 1 12h8l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <button class="pc-send-btn" id="pcSendBtn" type="button" disabled><span data-i18n="send">发送</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </section>
         </div>
 
         <div class="win-files">
@@ -81,7 +100,11 @@
         </div>
 
         <div class="win-foot">
-          <span class="sync-note"><i></i><span data-i18n="sync_note">实时同步 · 关闭页面即销毁</span></span>
+          <button class="my-code-line" id="roomCodeBtn" type="button" data-i18n-title="copy_code_title" title="点击复制收件码">
+            <span data-i18n="my_code_label">我的收件码</span>
+            <b id="roomCode">------</b>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2.4 2.4 0 0 0-2.4-2.4H6A2.4 2.4 0 0 0 3.6 6v9A2.4 2.4 0 0 0 6 17.4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
           <span class="foot-actions">
             <button class="text-btn" id="copyBtn" type="button" data-i18n="copy">复制链接</button>
             <button class="text-btn" id="downloadAll" type="button" hidden data-i18n="download_all">全部下载</button>
@@ -95,12 +118,20 @@
   <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><span data-i18n="overlay_drop">松手，文件就进来了</span></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-  <script src="/i18n.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/motion.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/ui.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/app.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/bubbles.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/lens.js?v=20261208j&sharecode=B62JPKXKBW"></script>
-  <script src="/intro.js?v=20261208j&sharecode=B62JPKXKBW"></script>
+  <script src="/i18n.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/motion.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/ui.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/desktop-glass.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script>
+    var topbar = document.querySelector('.tool-page .topbar');
+    if (topbar) topbar.dataset.glassRadius = '0';
+    // 卡片与文件行不再使用 WebGL 玻璃，仅保留底层渐变背景；
+    // 顶部导航栏改用 CSS backdrop-filter 实现毛玻璃覆盖。
+    window.WBDesktopGlass && window.WBDesktopGlass.mount(document.getElementById('lgDesktop'), {
+      panels: function () { return []; },
+    });
+  </script>
+  <script src="/folder-glass.js?v=20261210j&sharecode=B62JPKXKBW"></script>
+  <script src="/app.js?v=20261210j&sharecode=B62JPKXKBW"></script>
 </body>
 </html>
