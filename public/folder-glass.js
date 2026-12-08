@@ -110,7 +110,10 @@
   ].join('\n');
 
   function mountPanel(canvas) {
+    // 弹窗改用纯 CSS 毛玻璃（.folder-panel），不再用 WebGL，避免噪声斑块
     if (!canvas) return null;
+    return { refresh: function () {}, setActive: function () {}, destroy: function () {} };
+    /* eslint-disable no-unreachable */
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false })
       || canvas.getContext('experimental-webgl');
     if (!gl) return null;
